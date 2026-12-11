@@ -16,24 +16,3 @@ global function C2D_DrawRectSolid(
   w: cfloat, h: cfloat,
   color: uint32
 ): boolean <cimport,nodecl> end
-
-global c2d = {}
-c2d.frmm = c3d.frmm
-c2d.frmm.rect = function(x, y, z, w, h, color, solid)
-  if solid then
-    return C2D_DrawRectSolid(x, y, z, w, h)
-  else
-    error('not implemented yet', 3)
-  end
-end
-function c2d.frameCB(func, target, clearColor)
-  C3D_FrameBegin(C3D_FRAME_SYNCDRAW)
-  C2D_TargetClear(target, clearColor)
-  C2D_SceneBegin(target)
-  func()
-  C2D_ClearTarget()
-end
-function c2d.exit()
-  C2D_Fini()
-  c3d.exit()
-end
