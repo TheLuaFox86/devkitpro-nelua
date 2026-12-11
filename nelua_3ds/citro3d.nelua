@@ -1,0 +1,26 @@
+##[[ cinclude '<citro3d.h>' ]]
+
+require "gfx"
+
+global C3D_DEFAULT_CMDBUF_SIZE: cuint <cimport,nodecl>
+global C3D_FRAME_SYNCDRAW: uint32 <cimport,nodecl>
+global C3D_FRAME_NONBLOCK: uint32 <cimport,nodecl>
+
+global C3D_RenderTarget: type <cimport,nodecl,forwarddecl>
+
+global function C3D_Init(cmdBufSize: csize): boolean <cimport,nodecl> end
+global function C3D_Fini(): void <cimport,nodecl> end
+global function C3D_FrameBegin(flags: uint32): boolean <cimport,nodecl> end
+global function C3D_FrameEnd(flags: uint32): void <cimport,nodecl> end
+global function C3D_FrameDrawOn(target: *C3D_RenderTarget): boolean <cimport,nodecl> end
+global function C3D_RenderTargetDelete(target: *C3D_RenderTarget): void <cimport,nodecl> end
+global c3d = {}
+function c3d.getRenderTarget(screen, gfxTop)
+  local t: *C3D_RenderTarget = C2D_CreateScreenTarget((@cint)(screen), gfxTop)
+  return t
+end
+function c3d.color32(r, g, b, a)
+  local color: u32 = C2D_Color32(r, g, b, a)
+  return color
+end
+

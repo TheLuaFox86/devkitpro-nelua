@@ -1,0 +1,21 @@
+## cinclude '<3ds.h>'
+
+global gfxScreen_t: type <cimport,nodecl> = @enum(cint){
+  GFX_TOP = 0,
+  GFX_BOTTOM = 1,
+}
+
+global GFX_TOP: gfxScreen_t <cimport,nodecl>
+global GFX_BOTTOM: gfxScreen_t <cimport,nodecl>
+global GFX_LEFT: cint = 0
+
+global PrintConsole: type <cimport,nodecl,cincomplete> = @record{}
+
+global function gfxInitDefault(): void <cimport,nodecl> end
+global function gfxExit(): void <cimport,nodecl> end
+global function gfxFlushBuffers(): void <cimport,nodecl> end
+global function gfxSwapBuffers(): void <cimport,nodecl> end
+global function gspWaitForVBlank(): void <cimport,nodecl> end
+global function aptMainLoop(): boolean <cimport,nodecl> end
+
+global function consoleInit(screen: gfxScreen_t, console: *PrintConsole): *PrintConsole <cimport,nodecl> end

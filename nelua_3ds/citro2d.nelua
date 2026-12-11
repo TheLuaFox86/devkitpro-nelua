@@ -1,0 +1,35 @@
+require 'citro3d'
+
+##[[ cinclude '<citro2d.h>' ]]
+
+global C2D_DEFAULT_MAX_OBJECTS: cuint <cimport,nodecl>
+
+global function C2D_Init(maxObjects: csize): boolean <cimport,nodecl> end
+global function C2D_Prepare(): void <cimport,nodecl> end
+global function C2D_Fini(): void <cimport,nodecl> end
+global function C2D_CreateScreenTarget(screen: cint, side: cint): *C3D_RenderTarget <cimport,nodecl> end
+global function C2D_TargetClear(target: *C3D_RenderTarget, color: uint32): void <cimport,nodecl> end
+global function C2D_SceneBegin(target: *C3D_RenderTarget): void <cimport,nodecl> end
+global function C2D_Color32(r: uint8, g: uint8, b: uint8, a: uint8): uint32 <cimport,nodecl> end
+global function C2D_DrawRectSolid(
+  x: cfloat, y: cfloat, z: cfloat,
+  w: cfloat, h: cfloat,
+  color: uint32
+): boolean <cimport,nodecl> end
+
+global c2d = {}
+c2d.frmm = c3d.frmm
+c2d.frmm.rect = function(x, y, z, w, h, color, solid)
+  if solid then
+    return C2D_DrawRectSolid(x, y, z, w, h)
+  else
+    error('not implemented yet', 3)
+  end
+end
+function c2d.frameCB(func, target, clearColor)
+  C3D_FrameBegin(C3D_FRAME_SYNCDRAW)
+  C2D_TargetClear(target, clearColor)
+  C2D_SceneBegin(target)
+  func()
+  C2D_ClearTarget()
+end

@@ -1,0 +1,36 @@
+## cinclude '<3ds.h>'
+
+-- Key values
+global KEY_A: uint32            = 1 << 0
+global KEY_B: uint32            = 1 << 1
+global KEY_SELECT: uint32       = 1 << 2
+global KEY_START: uint32        = 1 << 3
+global KEY_DRIGHT: uint32       = 1 << 4
+global KEY_DLEFT: uint32        = 1 << 5
+global KEY_DUP: uint32          = 1 << 6
+global KEY_DDOWN: uint32        = 1 << 7
+global KEY_R: uint32            = 1 << 8
+global KEY_L: uint32            = 1 << 9
+global KEY_X: uint32            = 1 << 10
+global KEY_Y: uint32            = 1 << 11
+global KEY_ZL: uint32           = 1 << 14 -- New 3DS only
+global KEY_ZR: uint32           = 1 << 15 -- New 3DS only
+global KEY_TOUCH: uint32        = 1 << 20 -- Not actually provided by HID
+global KEY_CSTICK_RIGHT: uint32 = 1 << 24 -- New 3DS only
+global KEY_CSTICK_LEFT: uint32  = 1 << 25 -- New 3DS only
+global KEY_CSTICK_UP: uint32    = 1 << 26 -- New 3DS only
+global KEY_CSTICK_DOWN: uint32  = 1 << 27 -- New 3DS only
+global KEY_CPAD_RIGHT: uint32   = 1 << 28
+global KEY_CPAD_LEFT: uint32    = 1 << 29
+global KEY_CPAD_UP: uint32      = 1 << 30
+global KEY_CPAD_DOWN: uint32    = 1 << 31
+
+-- Generic catch-all directions
+global KEY_UP: uint32    = KEY_DUP    | KEY_CPAD_UP
+global KEY_DOWN: uint32  = KEY_DDOWN  | KEY_CPAD_DOWN
+global KEY_LEFT: uint32  = KEY_DLEFT  | KEY_CPAD_LEFT
+global KEY_RIGHT: uint32 = KEY_DRIGHT | KEY_CPAD_RIGHT
+
+-- HID functions
+global function hidScanInput(): void <cimport,nodecl> end
+global function hidKeysDown(): uint32 <cimport,nodecl> end

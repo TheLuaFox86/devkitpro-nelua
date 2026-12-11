@@ -1,0 +1,7 @@
+## cinclude '<stdio.h>'
+
+global function printf(fmt: cstring, ...): cint <cimport,nodecl> end
+
+global function console_goto(row: cint, col: cint): void
+  printf('\x1b[%d;%dH', row, col)
+end
