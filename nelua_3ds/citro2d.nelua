@@ -33,3 +33,7 @@ function c2d.frameCB(func, target, clearColor)
   func()
   C2D_ClearTarget()
 end
+function c2d.exit()
+  C2D_Fini()
+  c3d.exit()
+end

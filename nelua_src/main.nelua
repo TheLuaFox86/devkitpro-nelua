@@ -3,10 +3,11 @@ require 'gfx'
 require 'hid'
 
 gfxInitDefault()
-defer gfxExit() end
 C3D_Init(C3D_DEFAULT_CMDBUF_SIZE)
 C2D_Init(C2D_DEFAULT_MAX_OBJECTS)
 C2D_Prepare()
+
+local top = c3d.getRenderTarget(GFX_TOP)
 
 while aptMainLoop() do
   hidScanInput()
@@ -16,7 +17,10 @@ while aptMainLoop() do
     break
   end
 
-  gfxFlushBuffers()
-  gfxSwapBuffers()
-  gspWaitForVBlank()
+  c2d.frameFB(function(frame)
+    frame.rect(1.0, 1.0, 1.0, 80.0, 120.0, c3d.color32(0xff, 0xff, 0xff, 0xff))
+  end)
 end
+
+c2d.exit()
+gfxExit()

@@ -15,12 +15,14 @@ global function C3D_FrameEnd(flags: uint32): void <cimport,nodecl> end
 global function C3D_FrameDrawOn(target: *C3D_RenderTarget): boolean <cimport,nodecl> end
 global function C3D_RenderTargetDelete(target: *C3D_RenderTarget): void <cimport,nodecl> end
 global c3d = {}
-function c3d.getRenderTarget(screen, gfxTop)
-  local t: *C3D_RenderTarget = C2D_CreateScreenTarget((@cint)(screen), gfxTop)
+function c3d.getRenderTarget(screen, gfxLeft)
+  local t: *C3D_RenderTarget = C2D_CreateScreenTarget((@cint)(screen), gfxLeft or GFX_LEFT)
   return t
 end
 function c3d.color32(r, g, b, a)
   local color: u32 = C2D_Color32(r, g, b, a)
   return color
 end
-
+function c3d.exit()
+  C3D_Fini()
+end
