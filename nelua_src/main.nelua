@@ -3,12 +3,16 @@ require 'gfx'
 require 'hid'
 require 'citro3d'
 require 'citro2d'
+require 'math'
 
 gfxInitDefault()
 C3D_Init(C3D_DEFAULT_CMDBUF_SIZE)
 C2D_Init(C2D_DEFAULT_MAX_OBJECTS)
 
 local top = C2D_CreateScreenTarget((@cint)(GFX_TOP), GFX_LEFT)
+
+local color = C2D_Color32((@uint8)(math.random(0, 255)), (@uint8)(math.random(0, 255)), (@uint8)(math.random(0, 255)), 0xff)
+local frames: uint32 = 0
 
 while aptMainLoop() do
   hidScanInput()
@@ -17,12 +21,16 @@ while aptMainLoop() do
   if (kDown & KEY_A) ~= 0 then
     break
   end
-
+  frames = frames + 1
+  if frames % 120 == 0 then
+    color = C2D_Color32((@uint8)(math.random(0, 255)), (@uint8)(math.random(0, 255)), (@uint8)(math.random(0, 255)), 0xff)
+  end
+  
   C3D_FrameBegin(C3D_FRAME_SYNCDRAW)
   C2D_Prepare()
   C2D_TargetClear(top, C2D_Color32(0x00, 0x00, 0x00, 0xff))
   C2D_SceneBegin(top)
-  C2D_DrawRectSolid(1.0, 1.0, 1.0, 80.0, 120.0, C2D_Color32(0xff, 0xff, 0xff, 0xff))
+  C2D_DrawRectSolid(1.0, 1.0, 1.0, 400.0, 240.0, color)
   C3D_FrameEnd(0)
 end
 

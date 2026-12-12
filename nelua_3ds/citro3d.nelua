@@ -11,6 +11,6 @@ global C3D_RenderTarget: type <cimport,nodecl,cincomplete> = @record{}
 global function C3D_Init(cmdBufSize: csize): boolean <cimport,nodecl> end
 global function C3D_Fini(): void <cimport,nodecl> end
 global function C3D_FrameBegin(flags: uint32): boolean <cimport,nodecl> end
-global function C3D_FrameEnd(flags: uint32): void <cimport,nodecl> end
+global function C3D_FrameEnd(flags: uint8): void <cimport,nodecl> end
 global function C3D_FrameDrawOn(target: *C3D_RenderTarget): boolean <cimport,nodecl> end
 global function C3D_RenderTargetDelete(target: *C3D_RenderTarget): void <cimport,nodecl> end
