@@ -1,0 +1,84 @@
+## pragmas.nogc = true
+
+global function arm11_startup(): void <cimport,nodecl,cinclude[[
+#define arm11_startup() __asm__ volatile( \
+  "cpsid aif, #0x13\n" \
+  "clrex\n" \
+  "ldr r0, =0x00054078\n" \
+  "mcr p15, 0, r0, c1, c0, 0\n" \
+  "mov r0, #0xF\n" \
+  "mcr p15, 0, r0, c1, c0, 1\n" \
+  "mov r0, #0\n" \
+  "mcr p15, 0, r0, c7, c5, 4\n" \
+  "mcr p15, 0, r0, c7, c7, 0\n" \
+  "mcr p15, 0, r0, c7, c10, 4\n" \
+  "mrc p15, 0, r12, c0, c0, 5\n" \
+  "ands r12, r12, #3\n" \
+  "cmp r12, #0\n" \
+  "bne 2f\n" \
+  "ldr sp, =0x1FFFE000\n" \
+  "ldr r2, =__bss_start\n" \
+  "ldr r3, =__bss_end\n" \
+  "mov r4, #0\n" \
+  "1:\n" \
+  "cmp r2, r3\n" \
+  "strlo r4, [r2], #4\n" \
+  "blo 1b\n" \
+  "bl arm11_main\n" \
+  "2:\n" \
+  "wfi\n" \
+  "b 2b\n" \
+)
+]]> end
+
+global function _start(): void <cexport'_start',nodce,noreturn,cattribute'naked,section(".text.start")'>
+  arm11_startup()
+end
+
+global function arm11_store_pixel(address: usize, red: uint8, green: uint8, blue: uint8): void <cimport,nodecl,cinclude[[
+#define arm11_store_pixel(address, red, green, blue) do { \
+  volatile uint8_t *pixel = (volatile uint8_t *)(uintptr_t)(address); \
+  pixel[0] = (red); \
+  pixel[1] = (green); \
+  pixel[2] = (blue); \
+} while (0)
+]]> end
+
+local function fill_screen(framebuffer: usize, red: uint8, green: uint8, blue: uint8)
+  for x = 0_u32, <400_u32 do
+    for y = 0_u32, <240_u32 do
+      local offset = x * 720_u32 + (239_u32 - y) * 3_u32
+      arm11_store_pixel(framebuffer + (@usize)(offset), red, green, blue)
+    end
+  end
+end
+
+local function next_random(value: uint32): uint32
+  value = value ~ (value << 13)
+  value = value ~ (value >> 17)
+  value = value ~ (value << 5)
+  return value
+end
+
+local function wait_frame()
+  local cycles: uint32 <volatile> = 0
+  while cycles < 50000 do
+    cycles = cycles + 1
+  end
+end
+
+global function arm11_main(): void <cexport'arm11_main',noreturn>
+  local state: uint32 = 0x6D2B79F5
+  while true do
+    state = next_random(state)
+    local color: uint32 = state
+    local red: uint8 = (@uint8)(color >> 16)
+    local green: uint8 = (@uint8)(color >> 8)
+    local blue: uint8 = (@uint8)(color)
+    fill_screen(0x18300000_us, red, green, blue)
+    fill_screen(0x18400000_us, red, green, blue)
+    for frame = 0, <120 do
+      wait_frame()
+    end
+  end
+end

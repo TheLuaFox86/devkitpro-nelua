@@ -1,0 +1,27 @@
+## pragmas.nogc = true
+
+global function arm9_startup(): void <cimport,nodecl,cinclude[[
+#define arm9_startup() __asm__ volatile( \
+  "msr cpsr_c, #0xD3\n" \
+  "ldr sp, =0x08080000\n" \
+  "ldr r2, =__bss_start\n" \
+  "ldr r3, =__bss_end\n" \
+  "mov r4, #0\n" \
+  "1:\n" \
+  "cmp r2, r3\n" \
+  "strlo r4, [r2], #4\n" \
+  "blo 1b\n" \
+  "bl arm9_main\n" \
+  "2:\n" \
+  "b 2b\n" \
+)
+]]> end
+
+global function _start(): void <cexport'_start',nodce,noreturn,cattribute'naked,section(".text.start")'>
+  arm9_startup()
+end
+
+global function arm9_main(): void <cexport'arm9_main',noreturn>
+  while true do
+  end
+end
