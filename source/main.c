@@ -174,6 +174,14 @@ typedef C3D_RenderTarget* C3D_RenderTarget_ptr;
 static C3D_RenderTarget_ptr nelua_src_main_top;
 static uint32_t nelua_src_main_color;
 static uint32_t nelua_src_main_frames = 0U;
+static void* nelua_src_main_staticBuf;
+static void* nelua_src_main_dynamicBuf;
+static C2D_Text nelua_src_main_staticText;
+static C2D_Text nelua_src_main_dynamicText;
+typedef struct NELUA_MAYALIAS nlcchar_arr64 {char v[64];} nlcchar_arr64;
+typedef union NELUA_MAYALIAS nlcchar_arr64_cast {nlcchar_arr64 a; char p[64];} nlcchar_arr64_cast;
+NELUA_STATIC_ASSERT(sizeof(nlcchar_arr64) == 64 && NELUA_ALIGNOF(nlcchar_arr64) == 1, "Nelua and C disagree on type size or align");
+static nlcchar_arr64 nelua_src_main_dynStr;
 static int nelua_main(int argc, char** argv);
 /* ------------------------------ DEFINITIONS ------------------------------- */
 void nelua_require_hid(nlniltype modname) {
@@ -258,6 +266,10 @@ int nelua_main(int argc, char** argv) {
     uint8_t _tmp3 = (uint8_t)nelua_math_random_1(0, 255);
     C2D_Color32(_tmp1, _tmp2, _tmp3, 0xffU);
   });
+  nelua_src_main_staticBuf = C2D_TextBufNew(256U);
+  nelua_src_main_dynamicBuf = C2D_TextBufNew(256U);
+  C2D_TextParse((&nelua_src_main_staticText), nelua_src_main_staticBuf, (char*)"Hello from Nelua!\nPress A to exit.");
+  C2D_TextOptimize((&nelua_src_main_staticText));
   while(aptMainLoop()) {
     hidScanInput();
     uint32_t kDown = hidKeysDown();
@@ -265,7 +277,7 @@ int nelua_main(int argc, char** argv) {
       break;
     }
     nelua_src_main_frames = (nelua_src_main_frames + 1);
-    if(((nelua_src_main_frames % 120) == 0)) {
+    if(((nelua_src_main_frames % 30) == 0)) {
       nelua_src_main_color = ({
         uint8_t _tmp1 = (uint8_t)nelua_math_random_1(0, 255);
         uint8_t _tmp2 = (uint8_t)nelua_math_random_1(0, 255);
@@ -273,11 +285,16 @@ int nelua_main(int argc, char** argv) {
         C2D_Color32(_tmp1, _tmp2, _tmp3, 0xffU);
       });
     }
+    C2D_TextBufClear(nelua_src_main_dynamicBuf);
+    snprintf((&nelua_src_main_dynStr.v[0]), 64U, (char*)"Frame: %d", (int)nelua_src_main_frames);
+    C2D_TextParse((&nelua_src_main_dynamicText), nelua_src_main_dynamicBuf, (&nelua_src_main_dynStr.v[0]));
     C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
     C2D_Prepare();
     C2D_TargetClear(nelua_src_main_top, C2D_Color32(0x0U, 0x0U, 0x0U, 0xffU));
     C2D_SceneBegin(nelua_src_main_top);
-    C2D_DrawRectSolid(1.0f, 1.0f, 1.0f, 400.0f, 240.0f, nelua_src_main_color);
+    C2D_DrawRectSolid(1.0f, 1.0f, 0.0f, 400.0f, 240.0f, nelua_src_main_color);
+    C2D_DrawText((&nelua_src_main_staticText), (C2D_WithColor | C2D_AlignCenter), 200.0f, 50.0f, 0.0f, 0.75f, 0.75f, C2D_Color32(0xffU, 0xffU, 0xffU, 0xffU));
+    C2D_DrawText((&nelua_src_main_dynamicText), (C2D_WithColor | C2D_AlignCenter), 200.0f, 140.0f, 1.0f, 0.75f, 0.75f, C2D_Color32(0xffU, 0xffU, 0xffU, 0xffU));
     C3D_FrameEnd(0U);
   }
   C3D_RenderTargetDelete(nelua_src_main_top);

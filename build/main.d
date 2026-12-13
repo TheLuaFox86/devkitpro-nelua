@@ -1,5 +1,4 @@
-main.o: \
- /mnt/c/Users/LuaFox/Documents/Coding/devkitpro-nelua/source/main.c \
+main.o: /data/data/com.termux/files/home/devkitpro-nelua/source/main.c \
  /opt/devkitpro/libctru/include/3ds.h \
  /opt/devkitpro/libctru/include/3ds/types.h \
  /opt/devkitpro/libctru/include/3ds/result.h \

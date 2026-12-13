@@ -14,6 +14,17 @@ local top = C2D_CreateScreenTarget((@cint)(GFX_TOP), GFX_LEFT)
 local color = C2D_Color32((@uint8)(math.random(0, 255)), (@uint8)(math.random(0, 255)), (@uint8)(math.random(0, 255)), 0xff)
 local frames: uint32 = 0
 
+local staticBuf = C2D_TextBufNew(256)
+local dynamicBuf = C2D_TextBufNew(256)
+
+-- 3. Parse & optimize static text once before the loop
+local staticText: C2D_Text
+C2D_TextParse(&staticText, staticBuf, "Hello from Nelua!\nPress A to exit.")
+C2D_TextOptimize(&staticText)
+
+local dynamicText: C2D_Text
+local dynStr: [64]cchar
+
 while aptMainLoop() do
   hidScanInput()
   local kDown: uint32 = hidKeysDown()
@@ -22,15 +33,20 @@ while aptMainLoop() do
     break
   end
   frames = frames + 1
-  if frames % 120 == 0 then
+  if frames % 30 == 0 then
     color = C2D_Color32((@uint8)(math.random(0, 255)), (@uint8)(math.random(0, 255)), (@uint8)(math.random(0, 255)), 0xff)
   end
+  C2D_TextBufClear(dynamicBuf)
+  snprintf(&dynStr[0], #dynStr, "Frame: %d", (@cint)(frames))
+  C2D_TextParse(&dynamicText, dynamicBuf, &dynStr[0])
   
   C3D_FrameBegin(C3D_FRAME_SYNCDRAW)
   C2D_Prepare()
   C2D_TargetClear(top, C2D_Color32(0x00, 0x00, 0x00, 0xff))
   C2D_SceneBegin(top)
-  C2D_DrawRectSolid(1.0, 1.0, 1.0, 400.0, 240.0, color)
+  C2D_DrawRectSolid(1.0, 1.0, 0.0, 400.0, 240.0, color)
+  C2D_DrawText(&staticText, C2D_WithColor | C2D_AlignCenter, 200.0, 50.0, 0.0, 0.75, 0.75, C2D_Color32(0xff, 0xff, 0xff, 0xff))
+  C2D_DrawText(&dynamicText, C2D_WithColor | C2D_AlignCenter, 200.0, 140.0, 1.0, 0.75, 0.75, C2D_Color32(0xff, 0xff, 0xff, 0xff))
   C3D_FrameEnd(0)
 end
 
