@@ -1,0 +1,823 @@
+         w __deregister_frame_info
+         w __register_frame_info
+         w userAppExit
+         w userAppInit
+00000000 b _TLS_MODULE_BASE_
+00000000 00000802 B __ctru_dev_utf16_buf
+00000000 A __sync_synchronize
+00000000 a shift
+00000000 a shift
+00000804 00000401 B __ctru_dev_path_buf
+00100000 A __start__
+00100000 T _start
+00100008 T __service_ptr
+0010000c T __apt_appid
+00100010 T __heap_size
+00100014 T __linear_heap_size
+00100018 T __system_arglist
+0010001c T __system_runflags
+00100020 t startup
+00100058 t ClearMem
+0010006c t ClrLoop
+00100094 T _init
+001000ac t .udivsi3_skip_div0_test
+001000ac T __aeabi_uidiv
+001000ac 000001ec T __udivsi3
+00100298 00000020 T __aeabi_uidivmod
+001002b8 T __aeabi_idiv
+001002b8 00000220 T __divsi3
+001002c0 t .divsi3_skip_div0_test
+001004d8 00000020 T __aeabi_idivmod
+001004f8 00000004 W __aeabi_idiv0
+001004f8 00000004 W __aeabi_ldiv0
+001004fc T __aeabi_ldivmod
+001005d0 T __aeabi_uldivmod
+00100628 00000390 T strcmp
+001009b0 t __do_global_dtors_aux
+00100a00 t frame_dummy
+00100a2c 00000060 t nelua_panic_cstring
+00100a8c 00000374 t nelua_src_main_fetchHttpGetSummary.constprop.0.isra.0
+00100e00 000000b0 t nelua_math_random_1.constprop.0
+00100eb0 000005a0 T main
+00101450 00000044 t C2Di_FrameEndHook
+00101494 00000368 T C2D_Init
+001017fc 0000004c T C2D_Fini
+00101848 000000bc T C2D_Prepare
+00101904 00000048 T C2D_Flush
+0010194c 000000fc T C2D_SceneSize
+00101a48 00000060 T C2D_CreateScreenTarget
+00101aa8 00000060 T C2D_TargetClear
+00101b08 00000054 T C2Di_AppendQuad
+00101b5c 00000040 T C2Di_AppendVtx
+00101b9c 00000738 T C2Di_Update
+001022d4 00000168 T C2D_DrawRectangle
+0010243c 00000018 t C2Di_GlyphComp
+00102454 00000180 t C2Di_CalcLineWidths
+001025d4 000001d0 T C2D_TextBufNew
+001027a4 00000004 T C2D_TextBufDelete
+001027a8 0000000c T C2D_TextBufClear
+001027b4 000001c4 T C2D_TextFontParseLine
+00102978 000000a4 T C2D_TextFontParse
+00102a1c 00000010 T C2D_TextParse
+00102a2c 00000030 T C2D_TextOptimize
+00102a5c 00000fdc T C2D_DrawText
+00103a38 00000050 T C2D_FontGlyphIndexFromCodePoint
+00103a88 00000074 T C2D_FontCalcGlyphPos
+00103afc 00000028 T AttrInfo_Init
+00103b24 00000094 T AttrInfo_AddLoader
+00103bb8 00000054 T C3D_SetAttrInfo
+00103c0c 00000080 T C3Di_AttrInfoBind
+00103c8c 00000004 W C3Di_LightEnvUpdate
+00103c90 00000004 W C3Di_LightEnvDirty
+00103c94 000000b4 t C3Di_AptEventHook
+00103d48 00000004 W C3Di_GasUpdate
+00103d4c 000001d0 T C3D_Init
+00103f1c 00000098 T C3D_SetViewport
+00103fb4 000004e8 T C3Di_UpdateContext
+0010449c 000000e0 T C3Di_SplitFrame
+0010457c 00000044 T C3D_Fini
+001045c0 00000194 T C3D_BindProgram
+00104754 00000024 T BufInfo_Init
+00104778 00000080 T BufInfo_Add
+001047f8 0000003c T C3D_SetBufInfo
+00104834 00000048 T C3Di_BufInfoBind
+0010487c 0000021c T C3D_DrawElements
+00104a98 00000040 T C3D_DepthMap
+00104ad8 0000001c T C3D_CullFace
+00104af4 00000040 T C3D_StencilTest
+00104b34 00000024 T C3D_StencilOp
+00104b58 0000001c T C3D_BlendingColor
+00104b74 00000024 T C3D_EarlyDepthTest
+00104b98 0000002c T C3D_DepthTest
+00104bc4 0000002c T C3D_AlphaTest
+00104bf0 00000050 T C3D_AlphaBlend
+00104c40 00000030 T C3D_FragOpMode
+00104c70 00000044 T C3D_FragOpShadow
+00104cb4 000001ac T C3Di_EffectBind
+00104e60 0000001c T C3D_CalcColorBufSize
+00104e7c 0000001c T C3D_CalcDepthBufSize
+00104e98 00000044 T C3D_SetFrameBuf
+00104edc 0000016c T C3Di_FrameBufBind
+00105048 000000c8 T C3D_FrameBufClear
+00105110 00000044 T C3D_FrameBufTransfer
+00105154 000000a8 T C3D_ImmSendAttrib
+001051fc 00000070 T C3D_ProcTexInit
+0010526c 00000054 T C3D_ProcTexBind
+001052c0 0000005c T C3D_ProcTexLutBind
+0010531c 000000a4 T ProcTexLut_FromArray
+001053c0 00000178 T C3Di_ProcTexUpdate
+00105538 00000068 T C3Di_ProcTexDirty
+001055a0 0000004c t onVBlank0
+001055ec 0000004c t onVBlank1
+00105638 00000080 t C3Di_RenderTargetDestroy
+001056b8 000000f4 t onQueueFinish
+001057ac 00000038 T C3Di_RenderQueueEnableVBlank
+001057e4 00000030 T C3Di_RenderQueueDisableVBlank
+00105814 00000060 T C3Di_RenderQueueInit
+00105874 000000b4 T C3Di_RenderQueueExit
+00105928 00000034 T C3Di_RenderQueueWaitDone
+0010595c 000000e8 T C3D_FrameBegin
+00105a44 00000048 T C3D_FrameDrawOn
+00105a8c 00000058 T C3D_FrameSplit
+00105ae4 000001d0 T C3D_FrameEnd
+00105cb4 0000001c T C3D_FrameEndHook
+00105cd0 00000170 T C3D_RenderTargetCreate
+00105e40 000000f0 T C3D_RenderTargetDelete
+00105f30 000000a8 T C3D_RenderTargetSetOutput
+00105fd8 00000034 T C3D_GetTexEnv
+0010600c 00000024 T C3Di_TexEnvBind
+00106030 00000044 T C3D_TexBind
+00106074 0000014c T C3Di_SetTex
+001061c0 00000290 T C3D_UpdateUniforms
+00106450 000000c0 T C3Di_DirtyUniforms
+00106510 000000d8 T C3Di_LoadShaderUniforms
+001065e8 00000028 T C3Di_ClearShaderUniforms
+00106610 000000cc T Mtx_Ortho
+001066dc 000000cc T Mtx_OrthoTilt
+001067a8 00000024 t addrMapNodeComparator(rbtree_node const*, rbtree_node const*)
+001067cc 00000004 t addrMapNodeDestructor(rbtree_node*)
+001067d0 00000134 T linearMemAlign
+00106904 00000008 T linearAlloc
+0010690c 0000005c T linearFree
+00106968 00000088 T MemPool::CoalesceRight(MemBlock*)
+001069f0 00000178 T MemPool::Allocate(MemChunk&, unsigned long, int)
+00106b68 00000118 T MemPool::Deallocate(MemChunk const&)
+00106c80 00000030 T MemPool::GetFreeSpace()
+00106cb0 00000024 t addrMapNodeComparator(rbtree_node const*, rbtree_node const*)
+00106cd4 00000004 t addrMapNodeDestructor(rbtree_node*)
+00106cd8 00000270 T vramMemAlignAt
+00106f48 0000000c T vramAlloc
+00106f54 0000000c T vramAllocAt
+00106f60 00000094 T vramFree
+00106ff4 0000009c T fontEnsureMapped
+00107090 00000100 T fontGlyphIndexFromCodePoint
+00107190 00000214 T fontCalcGlyphPos
+001073a4 000000cc t gfxPresentFramebuffer
+00107470 0000001c T gfxIsWide
+0010748c 000000fc T gfxSetScreenFormat
+00107588 000000d8 T gfxInit
+00107660 00000010 T gfxInitDefault
+00107670 000000b8 T gfxExit
+00107728 000000a0 T gfxGetFramebuffer
+001077c8 00000028 T gfxScreenSwapBuffers
+001077f0 00000074 T osConvertVirtToPhys
+00107864 00000054 T osGetTimeRef
+001078b8 000000ec T osGetTime
+001079a4 00000034 T __ctru_speedup_config
+001079d8 00000008 t romfs_close
+001079e0 000000ac t romfs_seek
+00107a8c 00000024 t romfs_dirreset
+00107ab0 000000c0 t fill_dir
+00107b70 000002ac t romfs_dirnext
+00107e1c 00000074 t romfs_free
+00107e90 000000d0 t searchForFile.constprop.0
+00107f60 000000d4 t searchForDir.constprop.0
+00108034 000001c0 t navigateToDir.constprop.0
+001081f4 00000110 t romfs_open
+00108304 0000004c t romfs_chdir
+00108350 0000006c t romfs_diropen
+001083bc 00000170 t romfs_stat
+0010852c 00000008 t romfs_dirclose
+00108538 0000007c t romfs_fstat
+001085b4 000000d0 t romfs_read
+00108684 00000290 T romfsMountFromFile
+00108914 00000098 T romfsMountFromCurrentProcess
+001089ac 00000258 T romfsMountSelf
+00108c04 000000a0 T romfsUnmount
+00108ca4 0000013c T GPUCMD_Add
+00108de0 000000b0 T GPUCMD_Split
+00108e90 00000034 T f32tof16
+00108ec4 00000034 T f32tof24
+00108ef8 00000038 T f32tof31
+00108f30 00000010 T GX_BindQueue
+00108f40 0000007c T GX_ProcessCommandList
+00108fbc 00000074 T GX_MemoryFill
+00109030 00000074 T GX_DisplayTransfer
+001090a4 00000064 t gxCmdQueueDoCommands.part.0
+00109108 000000e4 T gxCmdQueueInterrupt
+001091ec 00000068 T gxCmdQueueClear
+00109254 00000108 T gxCmdQueueAdd
+0010935c 00000080 T gxCmdQueueRun
+001093dc 00000064 T gxCmdQueueStop
+00109440 000000bc T gxCmdQueueWait
+001094fc 000001dc T shaderInstanceInit
+001096d8 00000018 T shaderInstanceGetUniformLocation
+001096f0 0000001c T shaderProgramInit
+0010970c 00000074 T shaderProgramFree
+00109780 00000094 T shaderProgramSetVsh
+00109814 000008cc T shaderProgramConfigure
+0010a0e0 000001dc t DVLE_GenerateOutmap.part.0
+0010a2bc 000001ac T DVLB_ParseFile
+0010a468 00000050 T DVLB_Free
+0010a4b8 00000074 T DVLE_GetUniformRegister
+0010a52c 00000038 T ACU_GetWifiStatus
+0010a564 00000184 t aptConvertScreenForCapture
+0010a6e8 00000008 W aptDspSleep
+0010a6f0 00000004 W aptDspWakeup
+0010a6f4 00000004 W aptDspCancel
+0010a6f8 00000138 T aptSendCommand
+0010a830 00000044 t aptExitProcess
+0010a874 00000394 T aptExit
+0010ac08 000000d8 T aptHandleSleep
+0010ace0 00000034 T aptHook
+0010ad14 00000030 T aptUnhook
+0010ad44 00000084 T APT_SleepIfShellClosed
+0010adc8 00000078 T aptSetSleepAllowed
+0010ae40 00000084 T APT_UnlockTransition
+0010aec8 00000470 t aptEventHandler
+0010b338 000000bc T APT_ReceiveParameter
+0010b3f4 000000b0 t aptReceiveParameter.constprop.0
+0010b4a8 00000294 t aptScreenTransfer
+0010b73c 00000300 t aptWaitForWakeUp.isra.0
+0010ba3c 000000f4 T aptJumpToHomeMenu
+0010bb30 00000058 T aptMainLoop
+0010bb88 00000244 T aptInit
+0010bdcc 00000090 T APT_CheckNew3DS
+0010be5c 00000048 T APT_GetSharedFont
+0010bea4 00000104 T fsInit
+0010bfa8 0000003c T fsExit
+0010bfe4 00000068 T fsExemptFromSession
+0010c04c 00000050 T fsUnexemptFromSession
+0010c09c 000000cc T FSUSER_OpenFile
+0010c168 000000cc T FSUSER_OpenFileDirectly
+0010c234 000000b8 T FSUSER_DeleteFile
+0010c2ec 000000f4 T FSUSER_RenameFile
+0010c3e0 000000b8 T FSUSER_DeleteDirectory
+0010c498 000000d0 T FSUSER_CreateFile
+0010c568 000000c0 T FSUSER_CreateDirectory
+0010c628 000000f4 T FSUSER_RenameDirectory
+0010c71c 000000b4 T FSUSER_OpenDirectory
+0010c7d0 00000090 T FSUSER_OpenArchive
+0010c860 0000008c T FSUSER_CloseArchive
+0010c8ec 00000074 T FSUSER_GetSdmcArchiveResource
+0010c960 00000064 T FSUSER_IsSdmcWritable
+0010c9c4 00000064 T FSFILE_Read
+0010ca28 0000006c T FSFILE_Write
+0010ca94 00000044 T FSFILE_GetSize
+0010cad8 00000028 T FSFILE_SetSize
+0010cb00 0000003c T FSFILE_Close
+0010cb3c 00000024 T FSFILE_Flush
+0010cb60 00000060 T FSDIR_Read
+0010cbc0 0000003c T FSDIR_Close
+0010cbfc 00000c70 t gspHardwareInit
+0010d86c 00000288 T gspInit
+0010daf4 00000104 T gspExit
+0010dbf8 00000010 T gspHasGpuRight
+0010dc08 000000a4 T gspPresentBuffer
+0010dcac 00000030 T gspSetEventCallback
+0010dcdc 00000050 T gspWaitForEvent
+0010dd2c 0000004c T gspWaitForAnyEvent
+0010dd78 00000154 t gspEventThreadMain
+0010decc 0000012c T gspSubmitGxCommand
+0010dff8 00000050 T GSPGPU_FlushDataCache
+0010e048 00000034 T GSPGPU_SetLcdForceBlack
+0010e07c 00000084 T GSPGPU_AcquireRight
+0010e100 00000064 T GSPGPU_ReleaseRight
+0010e164 0000007c T GSPGPU_ImportDisplayCaptureInfo
+0010e1e0 0000002c T GSPGPU_SaveVramSysArea
+0010e20c 0000002c T GSPGPU_RestoreVramSysArea
+0010e238 00000024 W hidShouldUseIrrst
+0010e25c 000001c8 T hidInit
+0010e424 000000e8 T hidExit
+0010e50c 00000298 T hidScanInput
+0010e7a4 00000010 T hidKeysDown
+0010e7b4 00000200 T httpcInit
+0010e9b4 000000bc T httpcExit
+0010ea70 00000178 T httpcOpenContext
+0010ebe8 00000040 T httpcCloseContext
+0010ec28 0000008c T httpcAddRequestHeaderField
+0010ecb4 00000030 T httpcBeginRequest
+0010ece4 00000044 T httpcReceiveData
+0010ed28 00000064 T httpcGetDownloadSizeState
+0010ed8c 0000008c T httpcGetResponseHeader
+0010ee18 0000003c T httpcGetResponseStatusCode
+0010ee54 00000034 T httpcSetSSLOpt
+0010ee88 000001a0 T irrstInit
+0010f028 000000dc T irrstExit
+0010f104 000000b4 T irrstScanInput
+0010f1b8 00000024 T irrstKeysHeld
+0010f1dc 00000078 T ptmSysmInit
+0010f254 0000003c T ptmSysmExit
+0010f290 00000034 T PTMSYSM_ConfigureNew3DSCPU
+0010f2c4 00000050 T gethostid
+0010f314 00000034 t soc_read
+0010f348 00000034 t soc_write
+0010f37c 000000b0 t soc_close
+0010f42c 00000190 T socInit
+0010f5bc 00000088 T socExit
+0010f644 00000148 T socuipc_cmd7
+0010f78c 00000168 T socuipc_cmd8
+0010f8f4 00000010 T soc_recvfrom
+0010f904 0000015c T socuipc_cmd9
+0010fa60 00000160 T socuipc_cmda
+0010fbc0 00000010 T soc_sendto
+0010fbd0 00000074 T rbtree_find
+0010fc44 00000010 T rbtree_init
+0010fc54 000001bc t do_insert
+0010fe10 00000008 T rbtree_insert
+0010fe18 00000310 T rbtree_remove
+00110128 00000090 T rbtree_rotate
+001101b8 00000140 T decode_utf8
+001102f8 000000e8 T utf16_to_utf8
+001103e0 000000c0 T utf8_to_utf16
+001104a0 00000254 W __system_allocateHeaps
+001106f4 00000038 W __libctru_init
+0011072c 00000170 W __system_initArgv
+0011089c 00000030 T __syscall_getreent
+001108cc 00000064 T __syscall_gettod_r
+00110930 00000004 T __syscall_lock_acquire
+00110934 00000004 T __syscall_lock_release
+00110938 00000004 T __syscall_lock_acquire_recursive
+0011093c 00000004 T __syscall_lock_release_recursive
+00110940 00000004 T __syscall_exit
+00110944 00000054 T initThreadVars
+00110998 00000080 T __system_initSyscalls
+00110a18 T svcControlMemory
+00110a38 T svcQueryMemory
+00110a68 T svcExitProcess
+00110a70 T svcCreateThread
+00110a90 T svcExitThread
+00110a98 T svcSleepThread
+00110aa0 T svcReleaseMutex
+00110aa8 T svcCreateEvent
+00110abc T svcSignalEvent
+00110ac4 T svcClearEvent
+00110acc T svcCreateMemoryBlock
+00110ae4 T svcMapMemoryBlock
+00110aec T svcUnmapMemoryBlock
+00110af4 T svcCreateAddressArbiter
+00110b08 T svcArbitrateAddressNoTimeout
+00110b10 T svcCloseHandle
+00110b18 T svcWaitSynchronization
+00110b20 T svcWaitSynchronizationN
+00110b48 T svcDuplicateHandle
+00110b5c T svcGetSystemTick
+00110b64 T svcConnectToPort
+00110b78 T svcSendSyncRequest
+00110b80 T svcGetResourceLimit
+00110b94 T svcGetResourceLimitLimitValues
+00110b9c T svcGetResourceLimitCurrentValues
+00110ba4 T svcBreak
+00110bac T __aeabi_read_tp
+00110bb8 W initSystem
+00110c08 W __ctru_exit
+00110c1c 00000088 W envGetHandle
+00110ca4 00000050 W envDestroyHandles
+00110cf4 00000164 T srvInit
+00110e58 00000064 T srvExit
+00110ebc 00000060 T srvEnableNotification
+00110f1c 000000a0 T srvGetServiceHandleDirect
+00110fbc 00000048 T srvGetServiceHandle
+00111004 00000034 T srvSubscribe
+00111038 00000060 T srvReceiveNotification
+00111098 00000038 T srvPublishToSubscriber
+001110d0 0000000c T __sync_init
+001110dc 00000018 T __sync_fini
+001110f4 00000028 T syncArbitrateAddress
+0011111c 000000a4 T LightLock_Lock
+001111c0 00000040 T LightLock_Unlock
+00111200 00000054 T RecursiveLock_Lock
+00111254 00000050 T RecursiveLock_Unlock
+001112a4 00000044 T LightEvent_Init
+001112e8 000000b8 T LightEvent_Clear
+001113a0 000000dc T LightEvent_Signal
+0011147c 00000054 T LightEvent_TryWait
+001114d0 000000ac T LightEvent_Wait
+0011157c 000001f8 T threadCreate
+00111774 00000038 T threadFree
+001117ac 00000024 T threadJoin
+001117d0 00000068 T threadExit
+00111838 00000020 t _thread_begin
+00111858 000000a8 t mappableFindAddressWithin
+00111900 00000028 T mappableInit
+00111928 0000007c T mappableAlloc
+001119a4 00000004 T mappableFree
+001119a8 0000000c T srvPmGetSessionHandle
+001119b4 0000003c T _net_convert_error
+001119f0 00000058 T rbtree_node_next
+00111a48 0000004c T decode_utf16
+00111a94 00000054 T encode_utf16
+00111ae8 000000e0 T encode_utf8
+00111bc8 00000030 W __appExit
+00111bf8 00000030 W __appInit
+00111c28 00000090 W __libctru_exit
+00111cb8 00000024 t error_cmp
+00111cdc 00000078 t _archiveInit.part.0
+00111d54 00000110 t archiveFindDevice.part.0
+00111e64 00000298 t archive_utf16path
+001120fc 00000098 t _archiveUnmountDeviceStruct.part.0
+00112194 00000164 t _archiveMountDevice
+001122f8 000000f8 t archive_diropen
+001123f0 000000ac t archive_fstat
+0011249c 00000074 t archive_fsync
+00112510 00000074 t archive_close
+00112584 00000078 t archive_dirclose
+001125fc 000000f0 t sdmc_statvfs
+001126ec 000000f8 t archive_chdir
+001127e4 0000008c t archive_ftruncate
+00112870 000000bc t archive_read
+0011292c 000000a8 t archive_unlink
+001129d4 000000c4 t archive_rmdir
+00112a98 000000dc t archive_mkdir
+00112b74 000001a0 t archive_stat
+00112d14 00000160 t archive_dirnext
+00112e74 0000013c t archive_write
+00112fb0 00000100 t archive_seek
+001130b0 00000284 t archive_open
+00113334 00000270 t archive_rename
+001135a4 000001c8 T archiveMountSdmc
+0011376c 00000054 T archiveUnmountAll
+001137c0 00000074 T fmodf
+00113834 00000214 T __ieee754_fmodf
+00113a48 000000c0 T ceilf
+00113b08 00000130 T __udivmoddi4
+00113c38 000000e4 T strncat
+00113d1c 00000128 T memcpy
+00113e44 0000008c T strlen
+00113ed0 00000334 T _fread_r
+00114204 00000038 T fread
+0011423c 00000078 T bsearch
+001142b4 00000134 T _fopen_r
+001143e8 00000028 T fopen
+00114410 00000028 T memalign
+00114438 000000a0 T snprintf
+001144d8 000001ec t _strtoul_l.isra.0
+001146c4 0000003c T strtoul
+00114700 00000140 T strchr
+00114840 000000d8 T memcmp
+00114918 00000028 T calloc
+00114940 0000016c T _memalign_r
+00114aac 0000000c T __errno
+00114ab8 00000014 T abort
+00114acc 00000164 T __smakebuf_r
+00114c30 000000e4 T memset
+00114d14 000000d8 T _calloc_r
+00114dec 0000022c T __sflush_r
+00115018 000000c4 T _fflush_r
+001150dc 00000044 T fflush
+00115120 00000104 T _fwrite_r
+00115224 00000038 T fwrite
+0011525c 000008e8 T qsort
+00115b44 0000082c T _malloc_r
+00116370 00000114 T _malloc_trim_r
+00116484 00000314 T _free_r
+00116798 0000001c t stdio_exit_handler
+001167b4 0000005c t cleanup_stdio
+00116810 00000154 t global_stdio_init.part.0
+00116964 00000138 T __sfp
+00116a9c 0000005c T __sinit
+00116af8 0000000c T __sfp_lock_acquire
+00116b04 0000000c T __sfp_lock_release
+00116b10 00000084 T __libc_init_array
+00116b94 000000d4 T strncpy
+00116c68 0000001c T _fseek_r
+00116c84 00000040 T malloc
+00116cc4 00000020 T free
+00116ce4 00000044 T __sread
+00116d28 00000068 T __swrite
+00116d90 00000040 T __sseek
+00116dd0 00000008 T __sclose
+00116dd8 000004f0 T _realloc_r
+001172c8 0000000c T __malloc_lock
+001172d4 0000000c T __malloc_unlock
+001172e0 00000588 T _fseeko_r
+00117868 00000148 T _fclose_r
+001179b0 00000020 T fclose
+001179d0 00000048 T time
+00117a18 00000004 W __call_exitprocs
+00117a1c 00000030 T exit
+00117a4c 000005e0 t get_arg
+00118030 0000345c T _svfprintf_r
+0011b48c 000000b8 T __sflags
+0011b544 0000003c T __libc_fini_array
+0011b580 0000003c T strnlen
+0011b5bc 000000d8 T strncmp
+0011b694 00000038 t lflush
+0011b6cc 000001a8 T __srefill_r
+0011b878 00000088 T frexp
+0011b900 00000070 T _fwalk_sglue
+0011b970 000000a0 T _wcrtomb_r
+0011ba10 000000a4 T __ssprint_r
+0011bab4 000004a4 T __sfvwrite_r
+0011bf58 0000009c T _raise_r
+0011bff4 00000020 T raise
+0011c014 00000024 T __locale_mb_cur_max
+0011c038 000001c0 t quorem
+0011c1f8 00001420 T _dtoa_r
+0011d618 000000e8 T memchr
+0011d700 00000028 T _wcsrtombs_r
+0011d728 00000140 T __swsetup_r
+0011d868 00000024 T _localeconv_r
+0011d88c 000001a8 T memmove
+0011da34 0000012c T __ssputs_r
+0011db60 000000f8 T __utf8_wctomb
+0011dc58 0000015c T _wcsnrtombs_l
+0011ddb4 00000064 T _wcsnrtombs_r
+0011de18 0000005c T __assert_func
+0011de74 00000088 T _Balloc
+0011defc 0000001c T _Bfree
+0011df18 000000f4 T __multadd
+0011e00c 00000080 T __hi0bits
+0011e08c 000000f0 T __lo0bits
+0011e17c 000000a4 T __i2b
+0011e220 00000230 T __multiply
+0011e450 00000130 T __pow5mult
+0011e580 00000138 T __lshift
+0011e6b8 00000058 T __mcmp
+0011e710 00000218 T __mdiff
+0011e928 00000120 T __d2b
+0011ea48 00000340 T __utf8_mbtowc
+0011ed88 0000003c T fiprintf
+0011edc4 000005e0 t get_arg
+0011f3a4 000022f8 T _vfiprintf_r
+0012169c 000000b4 t __sbprintf
+00121750 00000030 T __sprint_r
+00121780 00000020 T _exit
+001217a0 00000140 T chdir
+001218e0 000001c8 T _concatenate_path
+00121aa8 0000009c T _fstat_r
+00121b44 00000014 T _getpid_r
+00121b58 0000002c T __getreent
+00121b84 00000030 T _gettimeofday_r
+00121bb4 000000a0 T __release_handle
+00121c54 000000b0 T __alloc_handle
+00121d04 00000058 T __get_handle
+00121d5c 00000110 T _close_r
+00121e6c 00000008 t null_write
+00121e74 00000018 T setDefaultDevice
+00121e8c 00000098 T FindDevice
+00121f24 00000024 T RemoveDevice
+00121f48 00000088 T AddDevice
+00121fd0 00000020 T GetDeviceOpTab
+00121ff0 00000008 T _isatty_r
+00121ff8 00000014 T _kill_r
+0012200c 00000094 T _lseek_r
+001220a0 000000c0 T _open_r
+00122160 00000094 T _read_r
+001221f4 00000078 W _sbrk_r
+0012226c 0000001c T __libc_lock_acquire
+00122288 0000001c T __libc_lock_release
+001222a4 0000001c T __libc_lock_acquire_recursive
+001222c0 0000001c T __libc_lock_release_recursive
+001222dc 00000094 T _write_r
+00122370 00000048 T strrchr
+001223b8 T _fini
+00123178 r .LC2
+001234ac R render2d_shbin
+00123638 00000004 r depthFmtSizes
+00123638 R render2d_shbin_end
+0012363c 00000005 r colorFmtSizes
+00123644 00000010 r CSWTCH.11
+00123654 00000080 r romFS_devoptab
+001236fc 00000008 r morton_y.2
+00123704 00000008 r morton_x.3
+0012370c 00000008 r s_sleepWakeEvents.4
+00123714 0000000c r serviceNameTable.5
+00123720 0000004d r _net_error_code_map
+00123770 00000030 r error_table
+001237a0 00000080 r archive_devoptab
+00123820 00000008 r Zero
+00123950 00000010 r zeroes.0
+00123960 00000010 r blanks.1
+00123970 00000101 R _ctype_
+00123a74 0000006c R __action_table
+00123ae0 0000006c R __state_table
+00123b4c 00000100 R __chclass
+00123c54 0000000c r p05.0
+00123c60 00000028 R __mprec_bigtens
+00123c88 000000c8 R __mprec_tens
+00123e3c 00000010 r zeroes.0
+00123e4c 00000010 r blanks.1
+00123e5c 00000080 R dotab_stdnull
+00123edc R __tdata_align
+00123ee0 r __EH_FRAME_BEGIN__
+00123ee0 R __exidx_end
+00123ee0 R __exidx_start
+00124000 00000020 d nelua_default_random
+00124020 00000004 d nelua_src_main_socRes
+00124024 00000008 d framerateCounter
+0012402c 00000004 d framerate
+00124030 00000004 d queueLock
+00124034 00000004 d aptChainloadDeliverArgSize
+00124038 00000004 d kCount
+0012403c 00000004 d kInterval
+00124040 00000004 d kDelay
+00124044 00000080 d soc_devoptab
+001240c4 W __stacksize__
+001240c8 00000004 D _impure_ptr
+001240d0 00000200 D _impure_data
+001242d0 00000004 D __malloc_sbrk_base
+001242d4 00000004 D __malloc_trim_threshold
+001242d8 00000408 D __malloc_av_
+001246e0 0000000c D __sglue
+001246ec 00000254 D __global_locale
+00124940 00000400 d _current_working_directory
+00124d40 00001000 d handles
+00125d40 0000000c d __stderr_handle
+00125d4c 0000000c d __stdout_handle
+00125d58 0000000c d __stdin_handle
+00125d64 0000008c D devoptab_list
+00125df0 00000004 d defaultDevice
+00125dfc d _GLOBAL_OFFSET_TABLE_
+00125e08 d __frame_dummy_init_array_entry
+00125e08 D __init_array_start
+00125e08 B __preinit_array_end
+00125e08 B __preinit_array_start
+00125e08 D __tdata_lma
+00125e08 D __tdata_lma_end
+00125e0c d __do_global_dtors_aux_fini_array_entry
+00125e0c D __fini_array_start
+00125e0c D __init_array_end
+00125e10 D __bss_start__
+00125e10 D __fini_array_end
+00125e10 00000208 b nelua_src_main_httpBody
+00126018 00000001 b loaded.0
+0012601c 00000004 b nelua_src_main_hostIp
+00126020 00000004 b nelua_src_main_wifiStatus
+00126024 00000004 b nelua_src_main_testFile
+00126028 00000001 b nelua_src_main_sdWriteOk
+0012602c 00000020 b nelua_src_main_readBuf
+0012604c 00000004 b nelua_src_main_readFile
+00126050 00000001 b nelua_src_main_sdReadOk
+00126051 00000001 b nelua_src_main_romfsMounted
+00126054 00000004 b nelua_src_main_top
+00126058 00000004 b nelua_src_main_bottom
+0012605c 00000004 b nelua_src_main_bodyBuf
+00126060 0000001c b nelua_src_main_bodyText
+0012607c 00000004 b nelua_src_main_color
+00126080 00000004 b nelua_src_main_staticBuf
+00126084 00000004 b nelua_src_main_dynamicBuf
+00126088 0000001c b nelua_src_main_staticText
+001260a4 00000004 b nelua_src_main_frames
+001260a8 00000004 b nelua_src_main_socBuf
+001260ac 000000c0 b nelua_src_main_dynStr
+0012616c 0000001c b nelua_src_main_dynamicText
+00126188 000005a8 B __C2Di_Context
+00126730 00000040 b s_projTop
+00126770 00000040 b s_projBot
+001267b0 00000004 b uLoc_mdlvMtx
+001267b4 00000004 b uLoc_projMtx
+001267b8 00000004 b s_glyphSheets
+001267bc 00000004 b s_textScale
+001267c0 b completed.1
+001267c4 b object.0
+001267dc 0000000c b hookCookie
+001267e8 000002d0 B __C3D_Context
+00126ab8 00000004 b frameEndCbData
+00126abc 00000004 b frameEndCb
+00126ac0 00000008 b frameCounter
+00126ac8 00000001 b isTopStereo
+00126ac9 00000001 b needSwapBot
+00126aca 00000001 b needSwapTop
+00126acb 00000001 b measureGpuTime
+00126acc 00000001 b inSafeTransfer
+00126acd 00000001 b inFrame
+00126ad0 00000010 b cpuTime
+00126ae0 00000010 b gpuTime
+00126af0 0000000c b linkedTarget
+00126afc 00000004 b lastTarget
+00126b00 00000004 b firstTarget
+00126b04 00000008 b C3Di_IVUnifEverDirty
+00126b0c 000000c0 b C3Di_FVUnifEverDirty
+00126bcc 00000018 b C3Di_ShaderFVecData
+00126be4 00000002 B C3D_BoolUnifsDirty
+00126be8 00000008 B C3D_IVUnifDirty
+00126bf0 000000c0 B C3D_FVUnifDirty
+00126cb0 00000004 B C3D_BoolUnifs
+00126cb4 00000020 B C3D_IVUnif
+00126cd4 00000c00 B C3D_FVUnif
+001278d8 00000008 b sLinearPool
+001278e0 0000000c b sAddrMap
+001278f0 00000008 b sVramPoolB
+001278f8 00000008 b sVramPoolA
+00127900 0000000c b sAddrMap
+0012790c 00000004 b sharedFontAddr
+00127910 00000004 B g_sharedFont
+00127914 00000004 b screenAlloc
+00127918 00000004 b screenFree
+0012791c 00000002 b gfxIsDoubleBuf
+00127920 00000002 b gfxCurBuf
+00127922 00000001 b gfxIsVram
+00127923 00000001 b gfxTopMode
+00127924 00000002 b gfxFramebufferFormats
+00127928 00000004 b gfxBottomFramebufferMaxSize
+0012792c 00000004 b gfxTopFramebufferMaxSize
+00127930 00000008 b gfxBottomFramebuffers
+00127938 00000008 b gfxTopFramebuffers
+00127940 00000001 V __ctru_speedup
+00127944 00000004 b romfs_mount_list
+00127948 00000004 V __romfs_path
+0012794c 00000004 B gpuCmdBufOffset
+00127950 00000004 B gpuCmdBufSize
+00127954 00000004 B gpuCmdBuf
+00127958 00000004 b boundQueue
+0012795c 00000001 b shouldStop
+0012795d 00000001 b isRunning
+0012795e 00000001 b isActive
+00127960 00000004 b curQueue
+00127964 00000004 b acHandle
+00127968 00000001 b flagValue.0
+00127969 00000001 b flagInit.1
+0012796c 00000004 b serviceName.6
+00127970 00000001 b aptChainloadFlags
+00127971 00000001 b aptChainloadMediatype
+00127974 00000020 b aptChainloadHmac
+00127994 00000300 b aptChainloadDeliverArg
+00127c98 00000008 b aptChainloadTid
+00127ca0 00001000 b aptParameters
+00128ca0 00000004 b aptFlags
+00128ca4 00000001 b aptHomeButtonState
+00128ca8 00000004 b aptMessageFuncData
+00128cac 00000004 b aptMessageFunc
+00128cb0 0000000c b aptFirstHook
+00128cbc 00000001 b aptEventHandlerThreadQuit
+00128cc0 00000004 b aptEventHandlerThread
+00128cc4 00000008 b aptSleepEvent
+00128ccc 00000008 b aptReceiveEvent
+00128cd8 00000008 b aptEvents
+00128ce0 00000004 b aptLockHandle
+00128ce4 00000004 b aptRefCount
+00128ce8 00000080 b fsExemptArchives
+00128d68 00000004 b fsuRefCount
+00128d6c 00000004 b fsuHandle
+00128d70 00000007 b gspEventCbOneShot
+00128d78 0000001c b gspEventCbData
+00128d94 0000001c b gspEventCb
+00128db0 00000038 b gspEvents
+00128de8 00000004 b gspLastEvent
+00128dec 00000001 b gspRunEvents
+00128df0 00000004 b gspEventThread
+00128df4 00000004 b gspEvent
+00128df8 00000001 b gspGpuRight
+00128df9 00000001 b gspThreadId
+00128dfc 00000004 b gspSharedMem
+00128e00 00000004 b gspSharedMemHandle
+00128e04 00000004 b gspRefCount
+00128e08 00000004 b gspGpuHandle
+00128e0c 00000001 b usingIrrst
+00128e10 00000004 b hidRefCount
+00128e14 00000006 b gRate
+00128e1c 00000006 b aVec
+00128e24 00000004 b cPos
+00128e28 00000004 b tPos
+00128e2c 00000004 b kRepeat
+00128e30 00000004 b kUp
+00128e34 00000004 b kDown
+00128e38 00000004 b kHeld
+00128e3c 00000004 b kOld
+00128e40 00000004 B hidSharedMem
+00128e44 00000014 B hidEvents
+00128e58 00000004 B hidMemHandle
+00128e5c 00000004 B hidHandle
+00128e60 00000004 b __httpc_sharedmem_handle
+00128e64 00000004 b __httpc_sharedmem_size
+00128e68 00000004 B __httpc_sharedmem_addr
+00128e6c 00000004 b __httpc_refcount
+00128e70 00000004 B __httpc_servhandle
+00128e74 00000004 b irrstRefCount
+00128e78 00000004 b csPos
+00128e7c 00000004 b kHeld
+00128e80 00000004 B irrstSharedMem
+00128e84 00000004 B irrstEvent
+00128e88 00000004 B irrstMemHandle
+00128e8c 00000004 B irrstHandle
+00128e90 00000004 b ptmSysmRefCount
+00128e94 00000004 b ptmSysmHandle
+00128e98 00000004 V __ctru_linear_heap_size
+00128e9c 00000004 V __ctru_heap_size
+00128ea0 00000004 B __ctru_linear_heap
+00128ea4 00000004 B __ctru_heap
+00128ea8 00000004 B __system_retAddr
+00128eac 00000004 B __system_argv
+00128eb0 00000004 B __system_argc
+00128eb4 b saved_stack
+00128ebc 00000004 B __3dslink_host
+00128ec0 00000004 b srvRefCount
+00128ec4 00000004 b srvHandle
+00128ec8 00000004 b arbiter
+00128ecc 00000004 b currentAddr
+00128ed0 00000004 b maxAddr
+00128ed4 00000004 b minAddr
+00128ed8 00000004 b srvPmHandle
+00128edc 00000004 B socMemhandle
+00128ee0 00000004 B SOCU_handle
+00128ee8 000005c0 b archive_devices
+001294a8 00000004 b archive_device_cwd
+001294ac 00000001 b archive_initialized
+001294b0 00000028 B __malloc_current_mallinfo
+001294d8 00000004 B __malloc_max_total_mem
+001294dc 00000004 B __malloc_max_sbrked_mem
+001294e0 00000004 B __malloc_top_pad
+001294e4 0000000c b __sfp_recursive_mutex
+001294f0 00000168 B __sf
+00129658 00000004 B __stdio_exit_handler
+0012965c 0000000c b __malloc_recursive_mutex
+00129668 00000400 b temp_cwd
+00129a68 00000004 b __hndl_lock
+00129a6c 00000004 B fake_heap_start
+00129a70 00000004 B fake_heap_end
+00129a74 00000004 b heap_start.0
+00129a78 B __tls_start
+0012a680 B __bss_end__
+0012a680 A __end__
+0012a680 B __tls_end

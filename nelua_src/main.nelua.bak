@@ -1,0 +1,89 @@
+require 'stdio'
+require 'gfx'
+require 'hid'
+require 'citro3d'
+require 'citro2d'
+require 'math'
+
+gfxInitDefault()
+C3D_Init(C3D_DEFAULT_CMDBUF_SIZE)
+C2D_Init(C2D_DEFAULT_MAX_OBJECTS)
+
+local top = C2D_CreateScreenTarget((@cint)(GFX_TOP), GFX_LEFT)
+
+local color = C2D_Color32((@uint8)(math.random(0, 255)), (@uint8)(math.random(0, 255)), (@uint8)(math.random(0, 255)), 0xff)
+local frames: uint32 = 0
+
+local staticBuf = C2D_TextBufNew(256)
+local dynamicBuf = C2D_TextBufNew(256)
+
+-- 3. Parse & optimize static text once before the loop
+local staticText: C2D_Text
+C2D_TextParse(&staticText, staticBuf, "Hello from Nelua!\nPress A to exit.")
+C2D_TextOptimize(&staticText)
+
+local dynamicText: C2D_Text
+local dynStr: [64]cchar
+local r, g, b = 0, 0, 0
+
+local function lerp32(a: float32, b: float32, t: float32): float32
+  return a + (b - a) * t
+end
+
+local function fadeRgb32(
+  r1: float32, g1: float32, b1: float32,
+  r2: float32, g2: float32, b2: float32,
+  t: float32
+): (uint8, uint8, uint8)
+  if t < 0.0_f32 then t = 0.0_f32 end
+  if t > 1.0_f32 then t = 1.0_f32 end
+
+  local r: uint8 = (@uint8)(lerp32(r1, r2, t))
+  local g: uint8 = (@uint8)(lerp32(g1, g2, t))
+  local b: uint8 = (@uint8)(lerp32(b1, b2, t))
+  return r, g, b
+end
+
+-- Example using a 32-bit frame counter at ~59.83 Hz VBlank
+local frames: uint32 = 0
+local cycleSeconds: float32 = 8.0_f32
+
+local function stepFade(): (uint8, uint8, uint8)
+  local seconds: float32 = (@float32)(frames) / 59.83_f32
+  local phase: float32 = (seconds % (cycleSeconds * 2.0_f32)) / cycleSeconds
+  local t: float32 = phase <= 1.0_f32 and phase or (2.0_f32 - phase)
+
+  return fadeRgb32(0.0_f32, 0.0_f32, 255.0_f32, 255.0_f32, 128.0_f32, 0.0_f32, t)
+end
+
+
+while aptMainLoop() do
+  hidScanInput()
+  local kDown: uint32 = hidKeysDown()
+
+  if (kDown & KEY_A) ~= 0 then
+    break
+  end
+  frames = frames + 1
+  if frames % 1 == 0 then
+		r, g, b = stepFade()
+    color = C2D_Color32((@uint8)(r), (@uint8)(g), (@uint8)(b), 0xff)
+  end
+  C2D_TextBufClear(dynamicBuf)
+  snprintf(&dynStr[0], #dynStr, "Frame: %d", (@cint)(frames))
+  C2D_TextParse(&dynamicText, dynamicBuf, &dynStr[0])
+  
+  C3D_FrameBegin(C3D_FRAME_SYNCDRAW)
+  C2D_Prepare()
+  C2D_TargetClear(top, C2D_Color32(0x00, 0x00, 0x00, 0xff))
+  C2D_SceneBegin(top)
+  C2D_DrawRectSolid(1.0, 1.0, 0.0, 400.0, 240.0, color)
+  C2D_DrawText(&staticText, C2D_WithColor | C2D_AlignCenter, 200.0, 50.0, 0.0, 0.75, 0.75, C2D_Color32(0xff, 0xff, 0xff, 0xff))
+  C2D_DrawText(&dynamicText, C2D_WithColor | C2D_AlignCenter, 200.0, 140.0, 1.0, 0.75, 0.75, C2D_Color32(0xff, 0xff, 0xff, 0xff))
+  C3D_FrameEnd(0)
+end
+
+C3D_RenderTargetDelete(top)
+C2D_Fini()
+C3D_Fini()
+gfxExit()

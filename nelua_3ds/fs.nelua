@@ -1,0 +1,29 @@
+##[[ cinclude '<3ds.h>' ]]
+##[[ cinclude '<stdio.h>' ]]
+##[[ cinclude '<sys/stat.h>' ]]
+##[[ cinclude '<dirent.h>' ]]
+
+global Result: type <cimport,nodecl> = @int32
+global FILE: type <cimport,nodecl,cincomplete> = @record{}
+global DIR: type <cimport,nodecl,cincomplete> = @record{}
+global dirent: type <cimport,nodecl,cincomplete> = @record{
+  d_name: [256]cchar
+}
+
+-- RomFS mount/unmount
+global function romfsInit(): Result <cimport,nodecl> end
+global function romfsExit(): Result <cimport,nodecl> end
+
+-- Standard POSIX/C file & directory I/O
+global function fopen(filename: cstring, mode: cstring): *FILE <cimport,nodecl> end
+global function fclose(stream: *FILE): cint <cimport,nodecl> end
+global function fread(ptr: pointer, size: csize, nmemb: csize, stream: *FILE): csize <cimport,nodecl> end
+global function fwrite(ptr: pointer, size: csize, nmemb: csize, stream: *FILE): csize <cimport,nodecl> end
+global function fseek(stream: *FILE, offset: clong, whence: cint): cint <cimport,nodecl> end
+global function ftell(stream: *FILE): clong <cimport,nodecl> end
+global function mkdir(pathname: cstring, mode: uint32): cint <cimport,nodecl> end
+global function remove(pathname: cstring): cint <cimport,nodecl> end
+
+global function opendir(name: cstring): *DIR <cimport,nodecl> end
+global function readdir(dirp: *DIR): *dirent <cimport,nodecl> end
+global function closedir(dirp: *DIR): cint <cimport,nodecl> end

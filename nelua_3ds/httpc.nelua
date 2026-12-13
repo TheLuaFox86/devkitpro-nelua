@@ -1,0 +1,26 @@
+
+##[[ cinclude '<3ds.h>' ]]
+
+global Result: type <cimport,nodecl> = @int32
+global httpcContext: type <cimport,nodecl> = @record{
+  servhandle: uint32,
+  httphandle: uint32,
+  used_linear: boolean,
+  pos: uint32,
+  size: uint32,
+  buf: *uint8
+}
+
+global HTTPC_METHOD_GET: cint <cimport,nodecl>
+
+global function httpcInit(memBlockSize: uint32): Result <cimport,nodecl> end
+global function httpcExit(): void <cimport,nodecl> end
+global function httpcOpenContext(context: *httpcContext, method: cint, url: cstring, useSSL: uint32): Result <cimport,nodecl> end
+global function httpcCloseContext(context: *httpcContext): Result <cimport,nodecl> end
+global function httpcSetSSLOpt(context: *httpcContext, options: uint32): Result <cimport,nodecl> end
+global function httpcAddRequestHeaderField(context: *httpcContext, name: cstring, value: cstring): Result <cimport,nodecl> end
+global function httpcBeginRequest(context: *httpcContext): Result <cimport,nodecl> end
+global function httpcGetResponseStatusCode(context: *httpcContext, out: *uint32): Result <cimport,nodecl> end
+global function httpcGetResponseHeader(context: *httpcContext, name: cstring, value: cstring, size: uint32): Result <cimport,nodecl> end
+global function httpcGetDownloadSizeState(context: *httpcContext, downloadedSize: *uint32, totalSize: *uint32): Result <cimport,nodecl> end
+global function httpcReceiveData(context: *httpcContext, buffer: *uint8, size: uint32): Result <cimport,nodecl> end

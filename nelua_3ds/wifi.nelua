@@ -1,0 +1,15 @@
+##[[ cinclude '<3ds.h>' ]]
+##[[ cinclude '<malloc.h>' ]]
+
+global Result: type <cimport,nodecl> = @int32
+
+global function memalign(alignment: csize, size: csize): pointer <cimport,nodecl> end
+global function free(ptr: pointer): void <cimport,nodecl> end
+
+-- SOC (sockets) service
+global function socInit(context_addr: *uint32, context_size: uint32): Result <cimport,nodecl> end
+global function socExit(): Result <cimport,nodecl> end
+global function gethostid(): uint32 <cimport,nodecl> end
+
+-- ACU (wireless connection status)
+global function ACU_GetWifiStatus(out: *uint32): Result <cimport,nodecl> end
