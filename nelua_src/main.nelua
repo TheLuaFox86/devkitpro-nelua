@@ -24,6 +24,38 @@ C2D_TextOptimize(&staticText)
 
 local dynamicText: C2D_Text
 local dynStr: [64]cchar
+local r, g, b = 0, 0, 0
+
+local function lerp32(a: float32, b: float32, t: float32): float32
+  return a + (b - a) * t
+end
+
+local function fadeRgb32(
+  r1: float32, g1: float32, b1: float32,
+  r2: float32, g2: float32, b2: float32,
+  t: float32
+): (uint8, uint8, uint8)
+  if t < 0.0_f32 then t = 0.0_f32 end
+  if t > 1.0_f32 then t = 1.0_f32 end
+
+  local r: uint8 = (@uint8)(lerp32(r1, r2, t))
+  local g: uint8 = (@uint8)(lerp32(g1, g2, t))
+  local b: uint8 = (@uint8)(lerp32(b1, b2, t))
+  return r, g, b
+end
+
+-- Example using a 32-bit frame counter at ~59.83 Hz VBlank
+local frames: uint32 = 0
+local cycleSeconds: float32 = 8.0_f32
+
+local function stepFade(): (uint8, uint8, uint8)
+  local seconds: float32 = (@float32)(frames) / 59.83_f32
+  local phase: float32 = (seconds % (cycleSeconds * 2.0_f32)) / cycleSeconds
+  local t: float32 = phase <= 1.0_f32 and phase or (2.0_f32 - phase)
+
+  return fadeRgb32(0.0_f32, 0.0_f32, 255.0_f32, 255.0_f32, 128.0_f32, 0.0_f32, t)
+end
+
 
 while aptMainLoop() do
   hidScanInput()
@@ -33,8 +65,9 @@ while aptMainLoop() do
     break
   end
   frames = frames + 1
-  if frames % 30 == 0 then
-    color = C2D_Color32((@uint8)(math.random(0, 255)), (@uint8)(math.random(0, 255)), (@uint8)(math.random(0, 255)), 0xff)
+  if frames % 1 == 0 then
+		r, g, b = stepFade()
+    color = C2D_Color32((@uint8)(r), (@uint8)(g), (@uint8)(b), 0xff)
   end
   C2D_TextBufClear(dynamicBuf)
   snprintf(&dynStr[0], #dynStr, "Frame: %d", (@cint)(frames))
