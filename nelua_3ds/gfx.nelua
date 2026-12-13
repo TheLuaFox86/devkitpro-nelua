@@ -1,21 +1,97 @@
-## cinclude '<3ds.h>'
+##[[ cinclude '<3ds.h>' ]]
 
-global gfxScreen_t: type <cimport,nodecl> = @enum(cint){
+global gfxScreen_t: type <cimport,nodecl,using> = @enum(cint){
   GFX_TOP = 0,
-  GFX_BOTTOM = 1,
+  GFX_BOTTOM = 1
 }
 
-global GFX_TOP: gfxScreen_t <cimport,nodecl>
-global GFX_BOTTOM: gfxScreen_t <cimport,nodecl>
-global GFX_LEFT: cint = 0
+global gfx3dSide_t: type <cimport,nodecl,using> = @enum(cint){
+  GFX_LEFT = 0,
+  GFX_RIGHT = 1
+}
 
-global PrintConsole: type <cimport,nodecl,cincomplete> = @record{}
+global GSPGPU_FramebufferFormat: type <cimport,nodecl,using> = @enum(cint){
+  GSP_RGBA8_OES = 0,
+  GSP_BGR8_OES = 1,
+  GSP_RGB565_OES = 2,
+  GSP_RGB5_A1_OES = 3,
+  GSP_RGBA4_OES = 4
+}
+
+global ConsoleFont: type <cimport,nodecl> = @record{
+  gfx: *uint8,
+  asciiOffset: uint16,
+  numChars: uint16
+}
+
+global PrintConsole: type <cimport,nodecl> = @record{
+  font: ConsoleFont,
+  frameBuffer: *uint16,
+  cursorX: cint,
+  cursorY: cint,
+  prevCursorX: cint,
+  prevCursorY: cint,
+  consoleWidth: cint,
+  consoleHeight: cint,
+  windowX: cint,
+  windowY: cint,
+  windowWidth: cint,
+  windowHeight: cint,
+  tabSize: cint,
+  fg: uint16,
+  bg: uint16,
+  flags: cint,
+  PrintChar: pointer,
+  consoleInitialised: boolean
+}
+
+global debugDevice: type <cimport,nodecl,using> = @enum(cint){
+  debugDevice_NULL = 0,
+  debugDevice_SVC = 1,
+  debugDevice_CONSOLE = 2
+}
 
 global function gfxInitDefault(): void <cimport,nodecl> end
+global function gfxInit(topFormat: GSPGPU_FramebufferFormat, bottomFormat: GSPGPU_FramebufferFormat, vramBuffers: boolean): void <cimport,nodecl> end
 global function gfxExit(): void <cimport,nodecl> end
+global function gfxSet3D(enable: boolean): void <cimport,nodecl> end
+global function gfxIs3D(): boolean <cimport,nodecl> end
+global function gfxIsWide(): boolean <cimport,nodecl> end
+global function gfxSetWide(enable: boolean): void <cimport,nodecl> end
+global function gfxSetScreenFormat(screen: gfxScreen_t, format: GSPGPU_FramebufferFormat): void <cimport,nodecl> end
+global function gfxGetScreenFormat(screen: gfxScreen_t): GSPGPU_FramebufferFormat <cimport,nodecl> end
+global function gfxSetDoubleBuffering(screen: gfxScreen_t, enable: boolean): void <cimport,nodecl> end
+global function gfxGetFramebuffer(screen: gfxScreen_t, side: gfx3dSide_t, width: *uint16, height: *uint16): *uint8 <cimport,nodecl> end
 global function gfxFlushBuffers(): void <cimport,nodecl> end
+global function gfxScreenSwapBuffers(screen: gfxScreen_t, hasStereo: boolean): void <cimport,nodecl> end
+global function gfxConfigScreen(screen: gfxScreen_t, immediate: boolean): void <cimport,nodecl> end
 global function gfxSwapBuffers(): void <cimport,nodecl> end
+global function gfxSwapBuffersGpu(): void <cimport,nodecl> end
+
 global function gspWaitForVBlank(): void <cimport,nodecl> end
 global function aptMainLoop(): boolean <cimport,nodecl> end
 
+global function consoleSetFont(console: *PrintConsole, font: *ConsoleFont): void <cimport,nodecl> end
+global function consoleSetWindow(console: *PrintConsole, x: cint, y: cint, width: cint, height: cint): void <cimport,nodecl> end
+global function consoleGetDefault(): *PrintConsole <cimport,nodecl> end
+global function consoleSelect(console: *PrintConsole): *PrintConsole <cimport,nodecl> end
 global function consoleInit(screen: gfxScreen_t, console: *PrintConsole): *PrintConsole <cimport,nodecl> end
+global function consoleDebugInit(device: debugDevice): void <cimport,nodecl> end
+global function consoleClear(): void <cimport,nodecl> end
+
+global function RGB565(r: uint16, g: uint16, b: uint16): uint16
+  return (b & 0x1f) | ((g & 0x3f) << 5) | ((r & 0x1f) << 11)
+end
+
+global function RGB8_to_565(r: uint8, g: uint8, b: uint8): uint16
+  return ((b >> 3) & 0x1f) | (((g >> 2) & 0x3f) << 5) | (((r >> 3) & 0x1f) << 11)
+end
+
+global function gspGetBytesPerPixel(format: GSPGPU_FramebufferFormat): uint32
+  if format == GSP_RGBA8_OES then
+    return 4
+  elseif format == GSP_BGR8_OES then
+    return 3
+  end
+  return 2
+end

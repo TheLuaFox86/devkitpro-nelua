@@ -1,14 +1,8 @@
 require 'citro3d'
+require 'stdio'
 
-##[[
-  cinclude '<citro2d.h>'
-  cinclude '<stdio.h>'
-]]
+##[[ cinclude '<citro2d.h>' ]]
 
--- Forward/External types from libctru / tex3ds (adjust if already defined in your bindings)
-global C3D_Tex: type <cimport,nodecl> = @record{}
-global C3D_Mtx: type <cimport,nodecl> = @record{}
-global FILE: type <cimport,nodecl> = @record{}
 global Tex3DS_SubTexture: type <cimport,nodecl> = @record{
   width: uint16,
   height: uint16,
@@ -17,46 +11,32 @@ global Tex3DS_SubTexture: type <cimport,nodecl> = @record{
   right: cfloat,
   bottom: cfloat
 }
-global fontGlyphPos_s: type <cimport,nodecl> = @record{}
-global FINF_s: type <cimport,nodecl> = @record{}
 
---------------------------------------------------------------------------------
--- Constants & Enums (base.h)
---------------------------------------------------------------------------------
-global C2D_DEFAULT_MAX_OBJECTS: cuint <cimport,nodecl>
+global fontGlyphPos_s: type <cimport,nodecl,cincomplete> = @record{}
+global FINF_s: type <cimport,nodecl,cincomplete> = @record{}
+global charWidthInfo_s: type <cimport,nodecl,cincomplete> = @record{}
 
--- Tint corners
-global C2D_TopLeft: cint <cimport,nodecl>
-global C2D_TopRight: cint <cimport,nodecl>
-global C2D_BotLeft: cint <cimport,nodecl>
-global C2D_BotRight: cint <cimport,nodecl>
-
--- Tint modes
-global C2D_TintMode: type <cimport,nodecl,using> = @enum(cint){
-  C2D_TintSolid = 0,
-  C2D_TintMult = 1,
-  C2D_TintGrayscale = 2
-}
-
--- Text flags (text.h)
-global C2D_AtBaseline: uint32 <cimport,nodecl>
-global C2D_WithColor: uint32 <cimport,nodecl>
-global C2D_AlignLeft: uint32 <cimport,nodecl>
-global C2D_AlignRight: uint32 <cimport,nodecl>
-global C2D_AlignCenter: uint32 <cimport,nodecl>
-global C2D_AlignJustified: uint32 <cimport,nodecl>
-global C2D_AlignMask: uint32 <cimport,nodecl>
-global C2D_WordWrap: uint32 <cimport,nodecl>
-
---------------------------------------------------------------------------------
--- Types & Structs
---------------------------------------------------------------------------------
--- Opaque handles
 global C2D_SpriteSheet: type <cimport,nodecl> = @pointer
 global C2D_Font: type <cimport,nodecl> = @pointer
 global C2D_TextBuf: type <cimport,nodecl> = @pointer
 
--- base.h structs
+global C2D_Corner: type <cimport,nodecl,using> = @enum(cint){
+  C2D_TopLeft = 0,
+  C2D_TopRight = 1,
+  C2D_BotLeft = 2,
+  C2D_BotRight = 3
+}
+
+global C2D_TintMode: type <cimport,nodecl,using> = @enum(cint){
+  C2D_TintSolid = 0,
+  C2D_TintMult = 1,
+  C2D_TintLuma = 2,
+  C2D_TintAdd = 3,
+  C2D_TintSub = 4,
+  C2D_TintOneMinusAdd = 5,
+  C2D_TintOneMinusSub = 6
+}
+
 global C2D_Image: type <cimport,nodecl> = @record{
   tex: *C3D_Tex,
   subtex: *Tex3DS_SubTexture
@@ -82,17 +62,15 @@ global C2D_DrawParams: type <cimport,nodecl> = @record{
     x: cfloat,
     y: cfloat
   },
-  angle: cfloat,
-  depth: cfloat
+  depth: cfloat,
+  angle: cfloat
 }
 
--- sprite.h structs
 global C2D_Sprite: type <cimport,nodecl> = @record{
   image: C2D_Image,
   params: C2D_DrawParams
 }
 
--- text.h structs
 global C2D_Text: type <cimport,nodecl> = @record{
   buf: C2D_TextBuf,
   begin: csize,
@@ -103,137 +81,7 @@ global C2D_Text: type <cimport,nodecl> = @record{
   font: C2D_Font
 }
 
---------------------------------------------------------------------------------
--- Helper Functions (base.h)
---------------------------------------------------------------------------------
-global function C2D_ClampF(x: cfloat, min: cfloat, max: cfloat): cfloat <cimport,nodecl> end
-global function C2D_FloatToU8(x: cfloat): uint8 <cimport,nodecl> end
-global function C2D_Color32(r: uint8, g: uint8, b: uint8, a: uint8): uint32 <cimport,nodecl> end
-global function C2D_Color32f(r: cfloat, g: cfloat, b: cfloat, a: cfloat): uint32 <cimport,nodecl> end
-
-global function C2D_SetImageTint(tint: *C2D_ImageTint, corner: cint, color: uint32, blend: cfloat): void <cimport,nodecl> end
-global function C2D_PlainImageTint(tint: *C2D_ImageTint, color: uint32, blend: cfloat): void <cimport,nodecl> end
-global function C2D_AlphaImageTint(tint: *C2D_ImageTint, alpha: cfloat): void <cimport,nodecl> end
-global function C2D_TopImageTint(tint: *C2D_ImageTint, color: uint32, blend: cfloat): void <cimport,nodecl> end
-global function C2D_BottomImageTint(tint: *C2D_ImageTint, color: uint32, blend: cfloat): void <cimport,nodecl> end
-global function C2D_LeftImageTint(tint: *C2D_ImageTint, color: uint32, blend: cfloat): void <cimport,nodecl> end
-global function C2D_RightImageTint(tint: *C2D_ImageTint, color: uint32, blend: cfloat): void <cimport,nodecl> end
-
---------------------------------------------------------------------------------
--- Basic & Environment Functions (base.h)
---------------------------------------------------------------------------------
-global function C2D_Init(maxObjects: csize): boolean <cimport,nodecl> end
-global function C2D_Fini(): void <cimport,nodecl> end
-global function C2D_Prepare(): void <cimport,nodecl> end
-global function C2D_Flush(): void <cimport,nodecl> end
-
-global function C2D_SceneSize(width: uint32, height: uint32, tilt: boolean): void <cimport,nodecl> end
-global function C2D_SceneTarget(target: *C3D_RenderTarget): void <cimport,nodecl> end
-global function C2D_SceneBegin(target: *C3D_RenderTarget): void <cimport,nodecl> end
-
-global function C2D_ViewReset(): void <cimport,nodecl> end
-global function C2D_ViewSave(matrix: *C3D_Mtx): void <cimport,nodecl> end
-global function C2D_ViewRestore(matrix: *C3D_Mtx): void <cimport,nodecl> end
-global function C2D_ViewTranslate(x: cfloat, y: cfloat): void <cimport,nodecl> end
-global function C2D_ViewRotate(radians: cfloat): void <cimport,nodecl> end
-global function C2D_ViewRotateDegrees(degrees: cfloat): void <cimport,nodecl> end
-global function C2D_ViewShear(x: cfloat, y: cfloat): void <cimport,nodecl> end
-global function C2D_ViewScale(x: cfloat, y: cfloat): void <cimport,nodecl> end
-
-global function C2D_CreateScreenTarget(screen: cint, side: cint): *C3D_RenderTarget <cimport,nodecl> end
-global function C2D_TargetClear(target: *C3D_RenderTarget, color: uint32): void <cimport,nodecl> end
-global function C2D_Fade(color: uint32): void <cimport,nodecl> end
-global function C2D_SetTintMode(mode: C2D_TintMode): void <cimport,nodecl> end
-
---------------------------------------------------------------------------------
--- Drawing Functions (base.h)
---------------------------------------------------------------------------------
-global function C2D_DrawImage(
-  img: C2D_Image,
-  params: *C2D_DrawParams,
-  tint: *C2D_ImageTint
-): boolean <cimport,nodecl> end
-
-global function C2D_DrawImageAt(
-  img: C2D_Image,
-  x: cfloat, y: cfloat, depth: cfloat,
-  tint: *C2D_ImageTint,
-  scaleX: cfloat, scaleY: cfloat
-): boolean <cimport,nodecl> end
-
-global function C2D_DrawImageAtRotated(
-  img: C2D_Image,
-  x: cfloat, y: cfloat, depth: cfloat,
-  angle: cfloat,
-  tint: *C2D_ImageTint,
-  scaleX: cfloat, scaleY: cfloat
-): boolean <cimport,nodecl> end
-
-global function C2D_DrawTriangle(
-  x0: cfloat, y0: cfloat, clr0: uint32,
-  x1: cfloat, y1: cfloat, clr1: uint32,
-  x2: cfloat, y2: cfloat, clr2: uint32,
-  depth: cfloat
-): boolean <cimport,nodecl> end
-
-global function C2D_DrawLine(
-  x0: cfloat, y0: cfloat, clr0: uint32,
-  x1: cfloat, y1: cfloat, clr1: uint32,
-  thickness: cfloat, depth: cfloat
-): boolean <cimport,nodecl> end
-
-global function C2D_DrawRectangle(
-  x: cfloat, y: cfloat, z: cfloat,
-  w: cfloat, h: cfloat,
-  clr0: uint32, clr1: uint32, clr2: uint32, clr3: uint32
-): boolean <cimport,nodecl> end
-
-global function C2D_DrawRectSolid(
-  x: cfloat, y: cfloat, z: cfloat,
-  w: cfloat, h: cfloat,
-  color: uint32
-): boolean <cimport,nodecl> end
-
-global function C2D_DrawEllipse(
-  x: cfloat, y: cfloat, z: cfloat,
-  w: cfloat, h: cfloat,
-  clr0: uint32, clr1: uint32, clr2: uint32, clr3: uint32
-): boolean <cimport,nodecl> end
-
-global function C2D_DrawEllipseSolid(
-  x: cfloat, y: cfloat, z: cfloat,
-  w: cfloat, h: cfloat,
-  color: uint32
-): boolean <cimport,nodecl> end
-
-global function C2D_DrawCircle(
-  x: cfloat, y: cfloat, z: cfloat,
-  radius: cfloat,
-  clr0: uint32, clr1: uint32, clr2: uint32, clr3: uint32
-): boolean <cimport,nodecl> end
-
-global function C2D_DrawCircleSolid(
-  x: cfloat, y: cfloat, z: cfloat,
-  radius: cfloat,
-  color: uint32
-): boolean <cimport,nodecl> end
-
--- Text handles & types
-global C2D_TextBuf: type <cimport,nodecl> = @pointer
-global C2D_Font: type <cimport,nodecl> = @pointer
-
-global C2D_Text: type <cimport,nodecl> = @record{
-  buf: C2D_TextBuf,
-  begin: csize,
-  end_: csize,
-  width: cfloat,
-  lines: uint32,
-  words: uint32,
-  font: C2D_Font
-}
-
-
--- Text flags
+global C2D_DEFAULT_MAX_OBJECTS: csize <cimport,nodecl>
 global C2D_AtBaseline: uint32 <cimport,nodecl>
 global C2D_WithColor: uint32 <cimport,nodecl>
 global C2D_AlignLeft: uint32 <cimport,nodecl>
@@ -243,48 +91,83 @@ global C2D_AlignJustified: uint32 <cimport,nodecl>
 global C2D_AlignMask: uint32 <cimport,nodecl>
 global C2D_WordWrap: uint32 <cimport,nodecl>
 
--- Text Functions
+global function C2D_Clamp(x: cfloat, min: cfloat, max: cfloat): cfloat <cimport,nodecl> end
+global function C2D_FloatToU8(x: cfloat): uint8 <cimport,nodecl> end
+global function C2D_Color32(r: uint8, g: uint8, b: uint8, a: uint8): uint32 <cimport,nodecl> end
+global function C2D_Color32f(r: cfloat, g: cfloat, b: cfloat, a: cfloat): uint32 <cimport,nodecl> end
+global function C2D_SetImageTint(tint: *C2D_ImageTint, corner: C2D_Corner, color: uint32, blend: cfloat): void <cimport,nodecl> end
+global function C2D_PlainImageTint(tint: *C2D_ImageTint, color: uint32, blend: cfloat): void <cimport,nodecl> end
+global function C2D_AlphaImageTint(tint: *C2D_ImageTint, alpha: cfloat): void <cimport,nodecl> end
+global function C2D_TopImageTint(tint: *C2D_ImageTint, color: uint32, blend: cfloat): void <cimport,nodecl> end
+global function C2D_BottomImageTint(tint: *C2D_ImageTint, color: uint32, blend: cfloat): void <cimport,nodecl> end
+global function C2D_LeftImageTint(tint: *C2D_ImageTint, color: uint32, blend: cfloat): void <cimport,nodecl> end
+global function C2D_RightImageTint(tint: *C2D_ImageTint, color: uint32, blend: cfloat): void <cimport,nodecl> end
+
+global function C2D_Init(maxObjects: csize): boolean <cimport,nodecl> end
+global function C2D_Fini(): void <cimport,nodecl> end
+global function C2D_Prepare(): void <cimport,nodecl> end
+global function C2D_Flush(): void <cimport,nodecl> end
+global function C2D_SceneSize(width: uint32, height: uint32, tilt: boolean): void <cimport,nodecl> end
+global function C2D_SceneTarget(target: *C3D_RenderTarget): void <cimport,nodecl> end
+global function C2D_SceneBegin(target: *C3D_RenderTarget): void <cimport,nodecl> end
+global function C2D_ViewReset(): void <cimport,nodecl> end
+global function C2D_ViewSave(matrix: *C3D_Mtx): void <cimport,nodecl> end
+global function C2D_ViewRestore(matrix: *C3D_Mtx): void <cimport,nodecl> end
+global function C2D_ViewTranslate(x: cfloat, y: cfloat): void <cimport,nodecl> end
+global function C2D_ViewRotate(radians: cfloat): void <cimport,nodecl> end
+global function C2D_ViewRotateDegrees(degrees: cfloat): void <cimport,nodecl> end
+global function C2D_ViewShear(x: cfloat, y: cfloat): void <cimport,nodecl> end
+global function C2D_ViewScale(x: cfloat, y: cfloat): void <cimport,nodecl> end
+global function C2D_CreateScreenTarget(screen: gfxScreen_t, side: gfx3dSide_t): *C3D_RenderTarget <cimport,nodecl> end
+global function C2D_TargetClear(target: *C3D_RenderTarget, color: uint32): void <cimport,nodecl> end
+global function C2D_Fade(color: uint32): boolean <cimport,nodecl> end
+global function C2D_SetTintMode(mode: C2D_TintMode): boolean <cimport,nodecl> end
+
+global function C2D_DrawImage(image: C2D_Image, params: *C2D_DrawParams, tint: *C2D_ImageTint): boolean <cimport,nodecl> end
+global function C2D_DrawImageAt(image: C2D_Image, x: cfloat, y: cfloat, depth: cfloat, tint: *C2D_ImageTint, scaleX: cfloat, scaleY: cfloat): boolean <cimport,nodecl> end
+global function C2D_DrawImageAtRotated(image: C2D_Image, x: cfloat, y: cfloat, depth: cfloat, angle: cfloat, tint: *C2D_ImageTint, scaleX: cfloat, scaleY: cfloat): boolean <cimport,nodecl> end
+global function C2D_DrawTriangle(x0: cfloat, y0: cfloat, color0: uint32, x1: cfloat, y1: cfloat, color1: uint32, x2: cfloat, y2: cfloat, color2: uint32, depth: cfloat): boolean <cimport,nodecl> end
+global function C2D_DrawLine(x0: cfloat, y0: cfloat, color0: uint32, x1: cfloat, y1: cfloat, color1: uint32, thickness: cfloat, depth: cfloat): boolean <cimport,nodecl> end
+global function C2D_DrawRectangle(x: cfloat, y: cfloat, z: cfloat, width: cfloat, height: cfloat, color0: uint32, color1: uint32, color2: uint32, color3: uint32): boolean <cimport,nodecl> end
+global function C2D_DrawRectSolid(x: cfloat, y: cfloat, z: cfloat, width: cfloat, height: cfloat, color: uint32): boolean <cimport,nodecl> end
+global function C2D_DrawEllipse(x: cfloat, y: cfloat, z: cfloat, width: cfloat, height: cfloat, color0: uint32, color1: uint32, color2: uint32, color3: uint32): boolean <cimport,nodecl> end
+global function C2D_DrawEllipseSolid(x: cfloat, y: cfloat, z: cfloat, width: cfloat, height: cfloat, color: uint32): boolean <cimport,nodecl> end
+global function C2D_DrawCircle(x: cfloat, y: cfloat, z: cfloat, radius: cfloat, color0: uint32, color1: uint32, color2: uint32, color3: uint32): boolean <cimport,nodecl> end
+global function C2D_DrawCircleSolid(x: cfloat, y: cfloat, z: cfloat, radius: cfloat, color: uint32): boolean <cimport,nodecl> end
+
 global function C2D_TextBufNew(maxGlyphs: csize): C2D_TextBuf <cimport,nodecl> end
 global function C2D_TextBufResize(buf: C2D_TextBuf, maxGlyphs: csize): C2D_TextBuf <cimport,nodecl> end
 global function C2D_TextBufDelete(buf: C2D_TextBuf): void <cimport,nodecl> end
 global function C2D_TextBufClear(buf: C2D_TextBuf): void <cimport,nodecl> end
 global function C2D_TextBufGetNumGlyphs(buf: C2D_TextBuf): csize <cimport,nodecl> end
-
 global function C2D_TextParse(text: *C2D_Text, buf: C2D_TextBuf, str: cstring): cstring <cimport,nodecl> end
 global function C2D_TextFontParse(text: *C2D_Text, font: C2D_Font, buf: C2D_TextBuf, str: cstring): cstring <cimport,nodecl> end
 global function C2D_TextParseLine(text: *C2D_Text, buf: C2D_TextBuf, str: cstring, lineNo: uint32): cstring <cimport,nodecl> end
 global function C2D_TextFontParseLine(text: *C2D_Text, font: C2D_Font, buf: C2D_TextBuf, str: cstring, lineNo: uint32): cstring <cimport,nodecl> end
 global function C2D_TextOptimize(text: *C2D_Text): void <cimport,nodecl> end
-global function C2D_TextGetDimensions(
-  text: *C2D_Text,
-  scaleX: cfloat, scaleY: cfloat,
-  outWidth: *cfloat, outHeight: *cfloat
-): void <cimport,nodecl> end
+global function C2D_TextGetDimensions(text: *C2D_Text, scaleX: cfloat, scaleY: cfloat, outWidth: *cfloat, outHeight: *cfloat): void <cimport,nodecl> end
+global function C2D_DrawText(text: *C2D_Text, flags: uint32, x: cfloat, y: cfloat, z: cfloat, scaleX: cfloat, scaleY: cfloat, ...: cvarargs): void <cimport,nodecl> end
 
-global function C2D_DrawText(
-  text: *C2D_Text, flags: uint32,
-  x: cfloat, y: cfloat, z: cfloat,
-  scaleX: cfloat, scaleY: cfloat,
-  ...: cvarargs
-): void <cimport,nodecl> end
-
-
-
-
---------------------------------------------------------------------------------
--- SpriteSheet Functions (spritesheet.h)
---------------------------------------------------------------------------------
 global function C2D_SpriteSheetLoad(filename: cstring): C2D_SpriteSheet <cimport,nodecl> end
 global function C2D_SpriteSheetLoadFromMem(data: pointer, size: csize): C2D_SpriteSheet <cimport,nodecl> end
 global function C2D_SpriteSheetFromFD(fd: cint): C2D_SpriteSheet <cimport,nodecl> end
-global function C2D_SpriteSheetLoadFromHandle(f: *FILE): C2D_SpriteSheet <cimport,nodecl> end
+global function C2D_SpriteSheetLoadFromHandle(file: *FILE): C2D_SpriteSheet <cimport,nodecl> end
 global function C2D_SpriteSheetFree(sheet: C2D_SpriteSheet): void <cimport,nodecl> end
 global function C2D_SpriteSheetCount(sheet: C2D_SpriteSheet): csize <cimport,nodecl> end
 global function C2D_SpriteSheetGetImage(sheet: C2D_SpriteSheet, index: csize): C2D_Image <cimport,nodecl> end
 
---------------------------------------------------------------------------------
--- Sprite Functions (sprite.h)
---------------------------------------------------------------------------------
+global function C2D_FontLoad(filename: cstring): C2D_Font <cimport,nodecl> end
+global function C2D_FontLoadFromMem(data: pointer, size: csize): C2D_Font <cimport,nodecl> end
+global function C2D_FontLoadFromFD(fd: cint): C2D_Font <cimport,nodecl> end
+global function C2D_FontLoadFromHandle(file: *FILE): C2D_Font <cimport,nodecl> end
+global function C2D_FontLoadSystem(region: cint): C2D_Font <cimport,nodecl> end
+global function C2D_FontFree(font: C2D_Font): void <cimport,nodecl> end
+global function C2D_FontSetFilter(font: C2D_Font, magFilter: cint, minFilter: cint): void <cimport,nodecl> end
+global function C2D_FontGlyphIndexFromCodePoint(font: C2D_Font, codepoint: uint32): cint <cimport,nodecl> end
+global function C2D_FontGetCharWidthInfo(font: C2D_Font, glyphIndex: cint): *charWidthInfo_s <cimport,nodecl> end
+global function C2D_FontCalcGlyphPos(font: C2D_Font, outPosition: *fontGlyphPos_s, glyphIndex: cint, flags: uint32, scaleX: cfloat, scaleY: cfloat): void <cimport,nodecl> end
+global function C2D_FontGetInfo(font: C2D_Font): *FINF_s <cimport,nodecl> end
+
 global function C2D_SpriteFromImage(sprite: *C2D_Sprite, image: C2D_Image): void <cimport,nodecl> end
 global function C2D_SpriteFromSheet(sprite: *C2D_Sprite, sheet: C2D_SpriteSheet, index: csize): void <cimport,nodecl> end
 global function C2D_SpriteScale(sprite: *C2D_Sprite, x: cfloat, y: cfloat): void <cimport,nodecl> end
@@ -296,3 +179,7 @@ global function C2D_SpriteSetRotation(sprite: *C2D_Sprite, radians: cfloat): voi
 global function C2D_SpriteSetRotationDegrees(sprite: *C2D_Sprite, degrees: cfloat): void <cimport,nodecl> end
 global function C2D_SpriteSetCenter(sprite: *C2D_Sprite, x: cfloat, y: cfloat): void <cimport,nodecl> end
 global function C2D_SpriteSetCenterRaw(sprite: *C2D_Sprite, x: cfloat, y: cfloat): void <cimport,nodecl> end
+global function C2D_SpriteSetPos(sprite: *C2D_Sprite, x: cfloat, y: cfloat): void <cimport,nodecl> end
+global function C2D_SpriteSetDepth(sprite: *C2D_Sprite, depth: cfloat): void <cimport,nodecl> end
+global function C2D_DrawSprite(sprite: *C2D_Sprite): boolean <cimport,nodecl> end
+global function C2D_DrawSpriteTinted(sprite: *C2D_Sprite, tint: *C2D_ImageTint): boolean <cimport,nodecl> end

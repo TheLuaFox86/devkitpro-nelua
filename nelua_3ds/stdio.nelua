@@ -1,7 +1,46 @@
-## cinclude '<stdio.h>'
+##[[ cinclude '<stdio.h>' ]]
 
-global function printf(fmt: cstring, ...): cint <cimport,nodecl> end
-global function snprintf(s: cstring, n: csize, format: cstring, ...: cvarargs): cint <cimport,nodecl> end
+global FILE: type <cimport,nodecl,cincomplete> = @record{}
+global EOF: cint = -1
+global SEEK_SET: cint = 0
+global SEEK_CUR: cint = 1
+global SEEK_END: cint = 2
+
+global function printf(format: cstring, ...: cvarargs): cint <cimport,nodecl> end
+global function fprintf(stream: *FILE, format: cstring, ...: cvarargs): cint <cimport,nodecl> end
+global function sprintf(buffer: cstring, format: cstring, ...: cvarargs): cint <cimport,nodecl> end
+global function snprintf(buffer: cstring, size: csize, format: cstring, ...: cvarargs): cint <cimport,nodecl> end
+global function scanf(format: cstring, ...: cvarargs): cint <cimport,nodecl> end
+global function fscanf(stream: *FILE, format: cstring, ...: cvarargs): cint <cimport,nodecl> end
+global function sscanf(input: cstring, format: cstring, ...: cvarargs): cint <cimport,nodecl> end
+
+global function puts(value: cstring): cint <cimport,nodecl> end
+global function putchar(value: cint): cint <cimport,nodecl> end
+global function fputs(value: cstring, stream: *FILE): cint <cimport,nodecl> end
+global function fputc(value: cint, stream: *FILE): cint <cimport,nodecl> end
+global function getchar(): cint <cimport,nodecl> end
+global function fgetc(stream: *FILE): cint <cimport,nodecl> end
+global function fgets(buffer: cstring, size: cint, stream: *FILE): cstring <cimport,nodecl> end
+global function ungetc(value: cint, stream: *FILE): cint <cimport,nodecl> end
+global function perror(message: cstring): void <cimport,nodecl> end
+global function fopen(filename: cstring, mode: cstring): *FILE <cimport,nodecl> end
+global function freopen(filename: cstring, mode: cstring, stream: *FILE): *FILE <cimport,nodecl> end
+global function fclose(stream: *FILE): cint <cimport,nodecl> end
+global function fflush(stream: *FILE): cint <cimport,nodecl> end
+global function fread(buffer: pointer, size: csize, count: csize, stream: *FILE): csize <cimport,nodecl> end
+global function fwrite(buffer: pointer, size: csize, count: csize, stream: *FILE): csize <cimport,nodecl> end
+global function fseek(stream: *FILE, offset: clong, origin: cint): cint <cimport,nodecl> end
+global function ftell(stream: *FILE): clong <cimport,nodecl> end
+global function rewind(stream: *FILE): void <cimport,nodecl> end
+global function feof(stream: *FILE): cint <cimport,nodecl> end
+global function ferror(stream: *FILE): cint <cimport,nodecl> end
+global function clearerr(stream: *FILE): void <cimport,nodecl> end
+global function remove(filename: cstring): cint <cimport,nodecl> end
+global function rename(oldName: cstring, newName: cstring): cint <cimport,nodecl> end
+global function setbuf(stream: *FILE, buffer: cstring): void <cimport,nodecl> end
+global function setvbuf(stream: *FILE, buffer: cstring, mode: cint, size: csize): cint <cimport,nodecl> end
+global function tmpfile(): *FILE <cimport,nodecl> end
+
 global function console_goto(row: cint, col: cint): void
   printf('\x1b[%d;%dH', row, col)
 end

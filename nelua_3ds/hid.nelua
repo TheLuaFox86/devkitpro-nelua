@@ -1,6 +1,5 @@
-## cinclude '<3ds.h>'
+##[[ cinclude '<3ds.h>' ]]
 
--- Key values
 global KEY_A: uint32            = 1 << 0
 global KEY_B: uint32            = 1 << 1
 global KEY_SELECT: uint32       = 1 << 2
@@ -13,24 +12,75 @@ global KEY_R: uint32            = 1 << 8
 global KEY_L: uint32            = 1 << 9
 global KEY_X: uint32            = 1 << 10
 global KEY_Y: uint32            = 1 << 11
-global KEY_ZL: uint32           = 1 << 14 -- New 3DS only
-global KEY_ZR: uint32           = 1 << 15 -- New 3DS only
-global KEY_TOUCH: uint32        = 1 << 20 -- Not actually provided by HID
-global KEY_CSTICK_RIGHT: uint32 = 1 << 24 -- New 3DS only
-global KEY_CSTICK_LEFT: uint32  = 1 << 25 -- New 3DS only
-global KEY_CSTICK_UP: uint32    = 1 << 26 -- New 3DS only
-global KEY_CSTICK_DOWN: uint32  = 1 << 27 -- New 3DS only
+global KEY_ZL: uint32           = 1 << 14
+global KEY_ZR: uint32           = 1 << 15
+global KEY_TOUCH: uint32        = 1 << 20
+global KEY_CSTICK_RIGHT: uint32 = 1 << 24
+global KEY_CSTICK_LEFT: uint32  = 1 << 25
+global KEY_CSTICK_UP: uint32    = 1 << 26
+global KEY_CSTICK_DOWN: uint32  = 1 << 27
 global KEY_CPAD_RIGHT: uint32   = 1 << 28
 global KEY_CPAD_LEFT: uint32    = 1 << 29
 global KEY_CPAD_UP: uint32      = 1 << 30
 global KEY_CPAD_DOWN: uint32    = 1 << 31
 
--- Generic catch-all directions
-global KEY_UP: uint32    = KEY_DUP    | KEY_CPAD_UP
-global KEY_DOWN: uint32  = KEY_DDOWN  | KEY_CPAD_DOWN
-global KEY_LEFT: uint32  = KEY_DLEFT  | KEY_CPAD_LEFT
+global KEY_UP: uint32    = KEY_DUP | KEY_CPAD_UP
+global KEY_DOWN: uint32  = KEY_DDOWN | KEY_CPAD_DOWN
+global KEY_LEFT: uint32  = KEY_DLEFT | KEY_CPAD_LEFT
 global KEY_RIGHT: uint32 = KEY_DRIGHT | KEY_CPAD_RIGHT
 
--- HID functions
+global touchPosition: type <cimport,nodecl> = @record{
+  px: uint16,
+  py: uint16
+}
+
+global circlePosition: type <cimport,nodecl> = @record{
+  dx: int16,
+  dy: int16
+}
+
+global accelVector: type <cimport,nodecl> = @record{
+  x: int16,
+  y: int16,
+  z: int16
+}
+
+global angularRate: type <cimport,nodecl> = @record{
+  x: int16,
+  z: int16,
+  y: int16
+}
+
+global HID_Event: type <cimport,nodecl,using> = @enum(cint){
+  HIDEVENT_PAD0 = 0,
+  HIDEVENT_PAD1 = 1,
+  HIDEVENT_Accel = 2,
+  HIDEVENT_Gyro = 3,
+  HIDEVENT_DebugPad = 4,
+  HIDEVENT_MAX = 5
+}
+
+global hidMemHandle: uint32 <cimport,nodecl>
+global hidSharedMem: *uint32 <cimport,nodecl>
+
+global function hidInit(): cint <cimport,nodecl> end
+global function hidExit(): void <cimport,nodecl> end
+global function hidSetRepeatParameters(delay: uint32, interval: uint32): void <cimport,nodecl> end
 global function hidScanInput(): void <cimport,nodecl> end
+global function hidKeysHeld(): uint32 <cimport,nodecl> end
 global function hidKeysDown(): uint32 <cimport,nodecl> end
+global function hidKeysDownRepeat(): uint32 <cimport,nodecl> end
+global function hidKeysUp(): uint32 <cimport,nodecl> end
+global function hidTouchRead(pos: *touchPosition): void <cimport,nodecl> end
+global function hidCircleRead(pos: *circlePosition): void <cimport,nodecl> end
+global function hidAccelRead(vector: *accelVector): void <cimport,nodecl> end
+global function hidGyroRead(rate: *angularRate): void <cimport,nodecl> end
+global function hidWaitForEvent(id: HID_Event, nextEvent: boolean): void <cimport,nodecl> end
+global function hidWaitForAnyEvent(nextEvents: boolean, cancelEvent: uint32, timeout: int64): cint <cimport,nodecl> end
+global function HIDUSER_GetHandles(memoryHandle: *uint32, eventPad0: *uint32, eventPad1: *uint32, eventAccel: *uint32, eventGyro: *uint32, eventDebugPad: *uint32): cint <cimport,nodecl> end
+global function HIDUSER_EnableAccelerometer(): cint <cimport,nodecl> end
+global function HIDUSER_DisableAccelerometer(): cint <cimport,nodecl> end
+global function HIDUSER_EnableGyroscope(): cint <cimport,nodecl> end
+global function HIDUSER_DisableGyroscope(): cint <cimport,nodecl> end
+global function HIDUSER_GetGyroscopeRawToDpsCoefficient(coefficient: *cfloat): cint <cimport,nodecl> end
+global function HIDUSER_GetSoundVolume(volume: *uint8): cint <cimport,nodecl> end

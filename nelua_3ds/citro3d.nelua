@@ -1,16 +1,420 @@
 ##[[ cinclude '<citro3d.h>' ]]
 
-require "gfx"
+require 'gfx'
 
-global C3D_DEFAULT_CMDBUF_SIZE: cuint <cimport,nodecl>
-global C3D_FRAME_SYNCDRAW: uint32 <cimport,nodecl>
-global C3D_FRAME_NONBLOCK: uint32 <cimport,nodecl>
+global C3D_DEFAULT_CMDBUF_SIZE: csize <cimport,nodecl>
 
-global C3D_RenderTarget: type <cimport,nodecl,cincomplete> = @record{}
+global C3D_FRAME_SYNCDRAW: uint8 = 1 << 0
+global C3D_FRAME_NONBLOCK: uint8 = 1 << 1
+global C3D_CLEAR_COLOR: cint = 1 << 0
+global C3D_CLEAR_DEPTH: cint = 1 << 1
+global C3D_CLEAR_ALL: cint = C3D_CLEAR_COLOR | C3D_CLEAR_DEPTH
+
+global C3D_FVec: type <cimport,nodecl> = @record{
+  w: cfloat,
+  z: cfloat,
+  y: cfloat,
+  x: cfloat
+}
+
+global C3D_Mtx: type <cimport,nodecl> = @record{
+  r: [4]C3D_FVec
+}
+
+global C3D_Tex: type <cimport,nodecl> = @record{
+  storage: [6]uint32
+}
+global C3D_TexCube: type <cimport,nodecl> = @record{
+  data: [6]pointer
+}
+global C3D_FrameBuf: type <cimport,nodecl> = @record{
+  colorBuf: pointer,
+  depthBuf: pointer,
+  width: uint16,
+  height: uint16,
+  colorFmt: cint,
+  depthFmt: cint,
+  block32: boolean,
+  colorMask: uint8,
+  depthMask: uint8
+}
+global C3D_RenderTarget: type <cimport,nodecl> = @record{
+  next: *C3D_RenderTarget,
+  prev: *C3D_RenderTarget,
+  frameBuf: C3D_FrameBuf,
+  used: boolean,
+  ownsColor: boolean,
+  ownsDepth: boolean,
+  linked: boolean,
+  screen: gfxScreen_t,
+  side: gfx3dSide_t,
+  transferFlags: uint32
+}
+global C3D_MtxStack: type <cimport,nodecl> = @record{
+  matrices: [8]C3D_Mtx,
+  pos: cint,
+  unifType: uint8,
+  unifPos: uint8,
+  unifLen: uint8,
+  isDirty: boolean
+}
+global C3D_AttrInfo: type <cimport,nodecl> = @record{
+  flags: [2]uint32,
+  permutation: uint64,
+  attributeCount: cint
+}
+global C3D_BufCfg: type <cimport,nodecl> = @record{
+  offset: uint32,
+  flags: [2]uint32
+}
+global C3D_BufInfo: type <cimport,nodecl> = @record{
+  base_paddr: uint32,
+  bufCount: cint,
+  buffers: [12]C3D_BufCfg
+}
+global C3D_TexEnv: type <cimport,nodecl> = @record{
+  srcRgb: uint16,
+  srcAlpha: uint16,
+  opAll: uint32,
+  funcRgb: uint16,
+  funcAlpha: uint16,
+  color: uint32,
+  scaleRgb: uint16,
+  scaleAlpha: uint16
+}
+global C3D_ProcTex: type <cimport,nodecl> = @record{
+  proctex0: uint32,
+  proctex1: uint32,
+  proctex2: uint32,
+  proctex3: uint32,
+  proctex4: uint32,
+  proctex5: uint32
+}
+global C3D_ProcTexLut: type <cimport,nodecl> = @record{
+  data: [128]uint32
+}
+global C3D_ProcTexColorLut: type <cimport,nodecl> = @record{
+  color: [256]uint32,
+  diff: [256]uint32
+}
+global C3D_LightLut: type <cimport,nodecl> = @record{
+  data: [256]uint32
+}
+global C3D_LightLutDA: type <cimport,nodecl> = @record{
+  lut: C3D_LightLut,
+  bias: cfloat,
+  scale: cfloat
+}
+global C3D_Material: type <cimport,nodecl> = @record{
+  ambient: [3]cfloat,
+  diffuse: [3]cfloat,
+  specular0: [3]cfloat,
+  specular1: [3]cfloat,
+  emission: [3]cfloat
+}
+global C3D_LightLutInputConf: type <cimport,nodecl> = @record{
+  abs: uint32,
+  select: uint32,
+  scale: uint32
+}
+global C3D_LightEnvConf: type <cimport,nodecl> = @record{
+  ambient: uint32,
+  numLights: uint32,
+  config: [2]uint32,
+  lutInput: C3D_LightLutInputConf,
+  permutation: uint32
+}
+global C3D_LightEnv: type <cimport,nodecl> = @record{
+  flags: uint32,
+  luts: [6]*C3D_LightLut,
+  ambient: [3]cfloat,
+  lights: [8]pointer,
+  conf: C3D_LightEnvConf,
+  material: C3D_Material
+}
+global C3D_LightMatConf: type <cimport,nodecl> = @record{
+  specular0: uint32,
+  specular1: uint32,
+  diffuse: uint32,
+  ambient: uint32
+}
+global C3D_LightConf: type <cimport,nodecl> = @record{
+  material: C3D_LightMatConf,
+  position: [3]uint16,
+  padding0: uint16,
+  spotDir: [3]uint16,
+  padding1: uint16,
+  padding2: uint32,
+  config: uint32,
+  distAttnBias: uint32,
+  distAttnScale: uint32
+}
+global C3D_Light: type <cimport,nodecl> = @record{
+  flags: uint16,
+  id: uint16,
+  parent: pointer,
+  lut_SP: *C3D_LightLut,
+  lut_DA: *C3D_LightLutDA,
+  ambient: [3]cfloat,
+  diffuse: [3]cfloat,
+  specular0: [3]cfloat,
+  specular1: [3]cfloat,
+  conf: C3D_LightConf
+}
+global C3D_FogLut: type <cimport,nodecl> = @record{
+  data: [128]uint32
+}
+global C3D_GasLut: type <cimport,nodecl> = @record{
+  diff: [8]uint32,
+  color: [8]uint32
+}
+global shaderProgram_s: type <cimport,nodecl> = @record{
+  vertexShader: pointer,
+  geometryShader: pointer,
+  geoShaderInputPermutation: [2]uint32,
+  geoShaderInputStride: uint8
+}
 
 global function C3D_Init(cmdBufSize: csize): boolean <cimport,nodecl> end
 global function C3D_Fini(): void <cimport,nodecl> end
-global function C3D_FrameBegin(flags: uint32): boolean <cimport,nodecl> end
-global function C3D_FrameEnd(flags: uint8): void <cimport,nodecl> end
+global function C3D_GetCmdBufUsage(): cfloat <cimport,nodecl> end
+global function C3D_BindProgram(program: *shaderProgram_s): void <cimport,nodecl> end
+global function C3D_SetViewport(x: uint32, y: uint32, width: uint32, height: uint32): void <cimport,nodecl> end
+global function C3D_SetScissor(mode: cint, left: uint32, top: uint32, right: uint32, bottom: uint32): void <cimport,nodecl> end
+global function C3D_DrawArrays(primitive: cint, first: cint, count: cint): void <cimport,nodecl> end
+global function C3D_DrawElements(primitive: cint, count: cint, indexType: cint, indices: pointer): void <cimport,nodecl> end
+global function C3D_ImmDrawBegin(primitive: cint): void <cimport,nodecl> end
+global function C3D_ImmSendAttrib(x: cfloat, y: cfloat, z: cfloat, w: cfloat): void <cimport,nodecl> end
+global function C3D_ImmDrawEnd(): void <cimport,nodecl> end
+global function C3D_FixedAttribGetWritePtr(id: cint): *C3D_FVec <cimport,nodecl> end
+global function C3D_FixedAttribSet(id: cint, x: cfloat, y: cfloat, z: cfloat, w: cfloat): void <cimport,nodecl> end
+global function C3D_ImmDrawRestartPrim(): void <cimport,nodecl> end
+
+global function C3D_FrameRate(fps: cfloat): cfloat <cimport,nodecl> end
+global function C3D_FrameSync(): void <cimport,nodecl> end
+global function C3D_FrameCounter(id: cint): uint32 <cimport,nodecl> end
+global function C3D_FrameBegin(flags: uint8): boolean <cimport,nodecl> end
 global function C3D_FrameDrawOn(target: *C3D_RenderTarget): boolean <cimport,nodecl> end
+global function C3D_FrameSplit(flags: uint8): void <cimport,nodecl> end
+global function C3D_FrameEnd(flags: uint8): void <cimport,nodecl> end
+global function C3D_FrameEndHook(hook: pointer, param: pointer): void <cimport,nodecl> end
+global function C3D_GetDrawingTime(): cfloat <cimport,nodecl> end
+global function C3D_GetProcessingTime(): cfloat <cimport,nodecl> end
+
+global function C3D_RenderTargetCreate(width: cint, height: cint, colorFormat: cint, depthFormat: cint): *C3D_RenderTarget <cimport,nodecl> end
+global function C3D_RenderTargetCreateFromTex(tex: *C3D_Tex, face: cint, level: cint, depthFormat: cint): *C3D_RenderTarget <cimport,nodecl> end
 global function C3D_RenderTargetDelete(target: *C3D_RenderTarget): void <cimport,nodecl> end
+global function C3D_RenderTargetSetOutput(target: *C3D_RenderTarget, screen: gfxScreen_t, side: gfx3dSide_t, transferFlags: uint32): void <cimport,nodecl> end
+global function C3D_SyncDisplayTransfer(inputAddress: *uint32, inputDimensions: uint32, outputAddress: *uint32, outputDimensions: uint32, flags: uint32): void <cimport,nodecl> end
+global function C3D_SyncTextureCopy(inputAddress: *uint32, inputDimensions: uint32, outputAddress: *uint32, outputDimensions: uint32, size: uint32, flags: uint32): void <cimport,nodecl> end
+global function C3D_SyncMemoryFill(buffer0Address: *uint32, buffer0Value: uint32, buffer0End: *uint32, control0: uint16, buffer1Address: *uint32, buffer1Value: uint32, buffer1End: *uint32, control1: uint16): void <cimport,nodecl> end
+
+global function C3D_CalcColorBufSize(width: uint32, height: uint32, format: cint): uint32 <cimport,nodecl> end
+global function C3D_CalcDepthBufSize(width: uint32, height: uint32, format: cint): uint32 <cimport,nodecl> end
+global function C3D_GetFrameBuf(): *C3D_FrameBuf <cimport,nodecl> end
+global function C3D_SetFrameBuf(frameBuffer: *C3D_FrameBuf): void <cimport,nodecl> end
+global function C3D_FrameBufTex(frameBuffer: *C3D_FrameBuf, tex: *C3D_Tex, face: cint, level: cint): void <cimport,nodecl> end
+global function C3D_FrameBufClear(frameBuffer: *C3D_FrameBuf, clearBits: cint, color: uint32, depth: uint32): void <cimport,nodecl> end
+global function C3D_FrameBufTransfer(frameBuffer: *C3D_FrameBuf, screen: gfxScreen_t, side: gfx3dSide_t, transferFlags: uint32): void <cimport,nodecl> end
+global function C3D_FrameBufAttrib(frameBuffer: *C3D_FrameBuf, width: uint16, height: uint16, block32: boolean): void <cimport,nodecl> end
+global function C3D_FrameBufColor(frameBuffer: *C3D_FrameBuf, buffer: pointer, format: cint): void <cimport,nodecl> end
+global function C3D_FrameBufDepth(frameBuffer: *C3D_FrameBuf, buffer: pointer, format: cint): void <cimport,nodecl> end
+global function C3D_RenderTargetDetachOutput(target: *C3D_RenderTarget): void <cimport,nodecl> end
+global function C3D_RenderTargetClear(target: *C3D_RenderTarget, clearBits: cint, color: uint32, depth: uint32): void <cimport,nodecl> end
+
+global function C3D_DepthMap(isZBuffer: boolean, scale: cfloat, offset: cfloat): void <cimport,nodecl> end
+global function C3D_CullFace(mode: cint): void <cimport,nodecl> end
+global function C3D_StencilTest(enable: boolean, testFunction: cint, ref: cint, inputMask: cint, writeMask: cint): void <cimport,nodecl> end
+global function C3D_StencilOp(stencilFail: cint, depthFail: cint, pass: cint): void <cimport,nodecl> end
+global function C3D_BlendingColor(color: uint32): void <cimport,nodecl> end
+global function C3D_EarlyDepthTest(enable: boolean, testFunction: cint, ref: uint32): void <cimport,nodecl> end
+global function C3D_DepthTest(enable: boolean, testFunction: cint, writeMask: cint): void <cimport,nodecl> end
+global function C3D_AlphaTest(enable: boolean, testFunction: cint, ref: cint): void <cimport,nodecl> end
+global function C3D_AlphaBlend(colorEquation: cint, alphaEquation: cint, sourceColor: cint, destinationColor: cint, sourceAlpha: cint, destinationAlpha: cint): void <cimport,nodecl> end
+global function C3D_ColorLogicOp(op: cint): void <cimport,nodecl> end
+global function C3D_FragOpMode(mode: cint): void <cimport,nodecl> end
+global function C3D_FragOpShadow(scale: cfloat, bias: cfloat): void <cimport,nodecl> end
+
+global function Mtx_Transpose(matrix: *C3D_Mtx): void <cimport,nodecl> end
+global function Mtx_Multiply(out: *C3D_Mtx, a: *C3D_Mtx, b: *C3D_Mtx): void <cimport,nodecl> end
+global function Mtx_Inverse(out: *C3D_Mtx): cfloat <cimport,nodecl> end
+global function Mtx_Zeros(matrix: *C3D_Mtx): void <cimport,nodecl> end
+global function Mtx_Diagonal(matrix: *C3D_Mtx, x: cfloat, y: cfloat, z: cfloat, w: cfloat): void <cimport,nodecl> end
+global function Mtx_MultiplyFVec3(matrix: *C3D_Mtx, vector: C3D_FVec): C3D_FVec <cimport,nodecl> end
+global function Mtx_MultiplyFVec4(matrix: *C3D_Mtx, vector: C3D_FVec): C3D_FVec <cimport,nodecl> end
+global function Mtx_FromQuat(matrix: *C3D_Mtx, quaternion: C3D_FVec): void <cimport,nodecl> end
+global function Mtx_Translate(matrix: *C3D_Mtx, x: cfloat, y: cfloat, z: cfloat, rightSide: boolean): void <cimport,nodecl> end
+global function Mtx_Scale(matrix: *C3D_Mtx, x: cfloat, y: cfloat, z: cfloat): void <cimport,nodecl> end
+global function Mtx_Rotate(matrix: *C3D_Mtx, axis: C3D_FVec, angle: cfloat, rightSide: boolean): void <cimport,nodecl> end
+global function Mtx_RotateX(matrix: *C3D_Mtx, angle: cfloat, rightSide: boolean): void <cimport,nodecl> end
+global function Mtx_RotateY(matrix: *C3D_Mtx, angle: cfloat, rightSide: boolean): void <cimport,nodecl> end
+global function Mtx_RotateZ(matrix: *C3D_Mtx, angle: cfloat, rightSide: boolean): void <cimport,nodecl> end
+global function Mtx_Ortho(matrix: *C3D_Mtx, left: cfloat, right: cfloat, bottom: cfloat, top: cfloat, near: cfloat, far: cfloat, leftHanded: boolean): void <cimport,nodecl> end
+global function Mtx_Persp(matrix: *C3D_Mtx, fovy: cfloat, aspect: cfloat, near: cfloat, far: cfloat, leftHanded: boolean): void <cimport,nodecl> end
+global function Mtx_PerspStereo(matrix: *C3D_Mtx, fovy: cfloat, aspect: cfloat, near: cfloat, far: cfloat, iod: cfloat, screen: cfloat, leftHanded: boolean): void <cimport,nodecl> end
+global function Mtx_OrthoTilt(matrix: *C3D_Mtx, left: cfloat, right: cfloat, bottom: cfloat, top: cfloat, near: cfloat, far: cfloat, leftHanded: boolean): void <cimport,nodecl> end
+global function Mtx_PerspTilt(matrix: *C3D_Mtx, fovy: cfloat, aspect: cfloat, near: cfloat, far: cfloat, leftHanded: boolean): void <cimport,nodecl> end
+global function Mtx_PerspStereoTilt(matrix: *C3D_Mtx, fovy: cfloat, aspect: cfloat, near: cfloat, far: cfloat, iod: cfloat, screen: cfloat, leftHanded: boolean): void <cimport,nodecl> end
+global function Mtx_LookAt(out: *C3D_Mtx, cameraPosition: C3D_FVec, cameraTarget: C3D_FVec, cameraUp: C3D_FVec, leftHanded: boolean): void <cimport,nodecl> end
+global function Quat_Multiply(lhs: C3D_FVec, rhs: C3D_FVec): C3D_FVec <cimport,nodecl> end
+global function Quat_Pow(quaternion: C3D_FVec, power: cfloat): C3D_FVec <cimport,nodecl> end
+global function Quat_CrossFVec3(quaternion: C3D_FVec, vector: C3D_FVec): C3D_FVec <cimport,nodecl> end
+global function Quat_Rotate(quaternion: C3D_FVec, axis: C3D_FVec, radians: cfloat, rightSide: boolean): C3D_FVec <cimport,nodecl> end
+global function Quat_RotateX(quaternion: C3D_FVec, radians: cfloat, rightSide: boolean): C3D_FVec <cimport,nodecl> end
+global function Quat_RotateY(quaternion: C3D_FVec, radians: cfloat, rightSide: boolean): C3D_FVec <cimport,nodecl> end
+global function Quat_RotateZ(quaternion: C3D_FVec, radians: cfloat, rightSide: boolean): C3D_FVec <cimport,nodecl> end
+global function Quat_FromMtx(matrix: *C3D_Mtx): C3D_FVec <cimport,nodecl> end
+global function Quat_FromPitchYawRoll(pitch: cfloat, yaw: cfloat, roll: cfloat, rightSide: boolean): C3D_FVec <cimport,nodecl> end
+global function Quat_LookAt(source: C3D_FVec, target: C3D_FVec, forward: C3D_FVec, up: C3D_FVec): C3D_FVec <cimport,nodecl> end
+global function Quat_FromAxisAngle(axis: C3D_FVec, angle: cfloat): C3D_FVec <cimport,nodecl> end
+global function Quat_New(r: cfloat, i: cfloat, j: cfloat, k: cfloat): C3D_FVec <cimport,nodecl> end
+global function Quat_Conjugate(quaternion: C3D_FVec): C3D_FVec <cimport,nodecl> end
+global function Quat_Dot(lhs: C3D_FVec, rhs: C3D_FVec): cfloat <cimport,nodecl> end
+global function FVec3_New(x: cfloat, y: cfloat, z: cfloat): C3D_FVec <cimport,nodecl> end
+global function FVec3_Dot(lhs: C3D_FVec, rhs: C3D_FVec): cfloat <cimport,nodecl> end
+global function FVec3_Magnitude(vector: C3D_FVec): cfloat <cimport,nodecl> end
+global function FVec4_New(x: cfloat, y: cfloat, z: cfloat, w: cfloat): C3D_FVec <cimport,nodecl> end
+global function FVec4_Dot(lhs: C3D_FVec, rhs: C3D_FVec): cfloat <cimport,nodecl> end
+global function FVec4_Magnitude(vector: C3D_FVec): cfloat <cimport,nodecl> end
+
+global function MtxStack_Init(stack: *C3D_MtxStack): void <cimport,nodecl> end
+global function MtxStack_Bind(stack: *C3D_MtxStack, uniformType: cint, uniformPosition: cint, uniformLength: cint): void <cimport,nodecl> end
+global function MtxStack_Push(stack: *C3D_MtxStack): *C3D_Mtx <cimport,nodecl> end
+global function MtxStack_Pop(stack: *C3D_MtxStack): *C3D_Mtx <cimport,nodecl> end
+global function MtxStack_Update(stack: *C3D_MtxStack): void <cimport,nodecl> end
+
+global function C3D_TexInit(tex: *C3D_Tex, width: uint16, height: uint16, format: cint): boolean <cimport,nodecl> end
+global function C3D_TexInitMipmap(tex: *C3D_Tex, width: uint16, height: uint16, format: cint): boolean <cimport,nodecl> end
+global function C3D_TexInitCube(tex: *C3D_Tex, cube: *C3D_TexCube, width: uint16, height: uint16, format: cint): boolean <cimport,nodecl> end
+global function C3D_TexInitVRAM(tex: *C3D_Tex, width: uint16, height: uint16, format: cint): boolean <cimport,nodecl> end
+global function C3D_TexInitShadow(tex: *C3D_Tex, width: uint16, height: uint16): boolean <cimport,nodecl> end
+global function C3D_TexInitShadowCube(tex: *C3D_Tex, cube: *C3D_TexCube, width: uint16, height: uint16): boolean <cimport,nodecl> end
+global function C3D_TexGetType(tex: *C3D_Tex): cint <cimport,nodecl> end
+global function C3D_TexGetImagePtr(tex: *C3D_Tex, data: pointer, level: cint, size: *uint32): pointer <cimport,nodecl> end
+global function C3D_Tex2DGetImagePtr(tex: *C3D_Tex, level: cint, size: *uint32): pointer <cimport,nodecl> end
+global function C3D_TexCubeGetImagePtr(tex: *C3D_Tex, face: cint, level: cint, size: *uint32): pointer <cimport,nodecl> end
+global function C3D_TexLoadImage(tex: *C3D_Tex, data: pointer, face: cint, level: cint): void <cimport,nodecl> end
+global function C3D_TexGenerateMipmap(tex: *C3D_Tex, face: cint): void <cimport,nodecl> end
+global function C3D_TexBind(unit: cint, tex: *C3D_Tex): void <cimport,nodecl> end
+global function C3D_TexFlush(tex: *C3D_Tex): void <cimport,nodecl> end
+global function C3D_TexDelete(tex: *C3D_Tex): void <cimport,nodecl> end
+global function C3D_TexShadowParams(perspective: boolean, bias: cfloat): void <cimport,nodecl> end
+global function C3D_TexCalcMaxLevel(width: uint32, height: uint32): cint <cimport,nodecl> end
+global function C3D_TexCalcLevelSize(size: uint32, level: cint): uint32 <cimport,nodecl> end
+global function C3D_TexCalcTotalSize(size: uint32, maxLevel: cint): uint32 <cimport,nodecl> end
+global function C3D_TexUpload(tex: *C3D_Tex, data: pointer): void <cimport,nodecl> end
+global function C3D_TexSetFilter(tex: *C3D_Tex, magFilter: cint, minFilter: cint): void <cimport,nodecl> end
+global function C3D_TexSetFilterMipmap(tex: *C3D_Tex, filter: cint): void <cimport,nodecl> end
+global function C3D_TexSetWrap(tex: *C3D_Tex, wrapS: cint, wrapT: cint): void <cimport,nodecl> end
+global function C3D_TexSetLodBias(tex: *C3D_Tex, lodBias: cfloat): void <cimport,nodecl> end
+global function C3D_TexInitWithParams(tex: *C3D_Tex, cube: *C3D_TexCube, width: uint16, height: uint16, maxLevel: uint8, format: cint, textureType: cint, onVram: boolean): boolean <cimport,nodecl,cinclude[[
+#define C3D_TexInitWithParams(tex, cube, width, height, maxLevel, format, textureType, onVram) \
+  C3D_TexInitWithParams((tex), (cube), (C3D_TexInitParams){(width), (height), (maxLevel), (format), (textureType), (onVram)})
+]]> end
+global function C3D_DEPTHTYPE_OK(depthFormat: cint): boolean
+  return depthFormat >= 0
+end
+global function C3D_Angle(revolutions: cfloat): cfloat
+  return revolutions * 6.2831853071795864769
+end
+global function C3D_AngleFromDegrees(degrees: cfloat): cfloat
+  return degrees * (6.2831853071795864769 / 360.0)
+end
+
+global function AttrInfo_Init(info: *C3D_AttrInfo): void <cimport,nodecl> end
+global function AttrInfo_AddLoader(info: *C3D_AttrInfo, registerId: cint, format: cint, count: cint): cint <cimport,nodecl> end
+global function AttrInfo_AddFixed(info: *C3D_AttrInfo, registerId: cint): cint <cimport,nodecl> end
+global function C3D_GetAttrInfo(): *C3D_AttrInfo <cimport,nodecl> end
+global function C3D_SetAttrInfo(info: *C3D_AttrInfo): void <cimport,nodecl> end
+global function BufInfo_Init(info: *C3D_BufInfo): void <cimport,nodecl> end
+global function BufInfo_Add(info: *C3D_BufInfo, data: pointer, stride: csize, attributeCount: cint, permutation: uint64): cint <cimport,nodecl> end
+global function C3D_GetBufInfo(): *C3D_BufInfo <cimport,nodecl> end
+global function C3D_SetBufInfo(info: *C3D_BufInfo): void <cimport,nodecl> end
+global function C3D_UpdateUniforms(shaderType: cint): void <cimport,nodecl> end
+global function C3D_FVUnifSet(shaderType: cint, id: cint, x: cfloat, y: cfloat, z: cfloat, w: cfloat): void <cimport,nodecl> end
+global function C3D_IVUnifSet(shaderType: cint, id: cint, x: cint, y: cint, z: cint, w: cint): void <cimport,nodecl> end
+global function C3D_BoolUnifSet(shaderType: cint, id: cint, value: boolean): void <cimport,nodecl> end
+global function C3D_FVUnifMtx4x4(shaderType: cint, id: cint, matrix: *C3D_Mtx): void <cimport,nodecl> end
+global function C3D_FVUnifMtx3x4(shaderType: cint, id: cint, matrix: *C3D_Mtx): void <cimport,nodecl> end
+global function C3D_FVUnifMtx2x4(shaderType: cint, id: cint, matrix: *C3D_Mtx): void <cimport,nodecl> end
+global function C3D_FVUnifMtxNx4(shaderType: cint, id: cint, matrix: *C3D_Mtx, count: cint): void <cimport,nodecl> end
+global function C3D_FVUnifWritePtr(shaderType: cint, id: cint, size: cint): *C3D_FVec <cimport,nodecl> end
+global function C3D_IVUnifWritePtr(shaderType: cint, id: cint): *uint32 <cimport,nodecl> end
+
+global function C3D_LightEnvInit(env: *C3D_LightEnv): void <cimport,nodecl> end
+global function C3D_LightEnvBind(env: *C3D_LightEnv): void <cimport,nodecl> end
+global function C3D_LightEnvMaterial(env: *C3D_LightEnv, material: *C3D_Material): void <cimport,nodecl> end
+global function C3D_LightEnvAmbient(env: *C3D_LightEnv, r: cfloat, g: cfloat, b: cfloat): void <cimport,nodecl> end
+global function C3D_LightEnvLut(env: *C3D_LightEnv, lutId: cint, input: cint, negative: boolean, lut: *C3D_LightLut): void <cimport,nodecl> end
+global function C3D_LightEnvFresnel(env: *C3D_LightEnv, selector: cint): void <cimport,nodecl> end
+global function C3D_LightEnvBumpMode(env: *C3D_LightEnv, mode: cint): void <cimport,nodecl> end
+global function C3D_LightEnvBumpSel(env: *C3D_LightEnv, textureUnit: cint): void <cimport,nodecl> end
+global function C3D_LightEnvBumpNormalZ(env: *C3D_LightEnv, enable: boolean): void <cimport,nodecl> end
+global function C3D_LightEnvShadowMode(env: *C3D_LightEnv, mode: uint32): void <cimport,nodecl> end
+global function C3D_LightEnvShadowSel(env: *C3D_LightEnv, textureUnit: cint): void <cimport,nodecl> end
+global function C3D_LightEnvClampHighlights(env: *C3D_LightEnv, clamp: boolean): void <cimport,nodecl> end
+global function C3D_LightInit(light: *C3D_Light, env: *C3D_LightEnv): cint <cimport,nodecl> end
+global function C3D_LightEnable(light: *C3D_Light, enable: boolean): void <cimport,nodecl> end
+global function C3D_LightTwoSideDiffuse(light: *C3D_Light, enable: boolean): void <cimport,nodecl> end
+global function C3D_LightGeoFactor(light: *C3D_Light, id: cint, enable: boolean): void <cimport,nodecl> end
+global function C3D_LightAmbient(light: *C3D_Light, r: cfloat, g: cfloat, b: cfloat): void <cimport,nodecl> end
+global function C3D_LightDiffuse(light: *C3D_Light, r: cfloat, g: cfloat, b: cfloat): void <cimport,nodecl> end
+global function C3D_LightSpecular0(light: *C3D_Light, r: cfloat, g: cfloat, b: cfloat): void <cimport,nodecl> end
+global function C3D_LightSpecular1(light: *C3D_Light, r: cfloat, g: cfloat, b: cfloat): void <cimport,nodecl> end
+global function C3D_LightPosition(light: *C3D_Light, position: *C3D_FVec): void <cimport,nodecl> end
+global function C3D_LightShadowEnable(light: *C3D_Light, enable: boolean): void <cimport,nodecl> end
+global function C3D_LightSpotEnable(light: *C3D_Light, enable: boolean): void <cimport,nodecl> end
+global function C3D_LightSpotDir(light: *C3D_Light, x: cfloat, y: cfloat, z: cfloat): void <cimport,nodecl> end
+global function C3D_LightSpotLut(light: *C3D_Light, lut: *C3D_LightLut): void <cimport,nodecl> end
+global function C3D_LightDistAttnEnable(light: *C3D_Light, enable: boolean): void <cimport,nodecl> end
+global function C3D_LightDistAttn(light: *C3D_Light, lut: *C3D_LightLutDA): void <cimport,nodecl> end
+
+global function LightLut_FromArray(lut: *C3D_LightLut, data: *cfloat): void <cimport,nodecl> end
+global function LightLut_FromFunc(lut: *C3D_LightLut, callback: pointer, param: cfloat, negative: boolean): void <cimport,nodecl> end
+global function LightLutDA_Create(lut: *C3D_LightLutDA, callback: pointer, from: cfloat, to: cfloat, arg0: cfloat, arg1: cfloat): void <cimport,nodecl> end
+global function FogLut_FromArray(lut: *C3D_FogLut, data: *cfloat): void <cimport,nodecl> end
+global function FogLut_Exp(lut: *C3D_FogLut, density: cfloat, gradient: cfloat, near: cfloat, far: cfloat): void <cimport,nodecl> end
+global function C3D_FogGasMode(fogMode: cint, gasMode: cint, zFlip: boolean): void <cimport,nodecl> end
+global function C3D_FogColor(color: uint32): void <cimport,nodecl> end
+global function C3D_FogLutBind(lut: *C3D_FogLut): void <cimport,nodecl> end
+global function GasLut_FromArray(lut: *C3D_GasLut, data: *uint32): void <cimport,nodecl> end
+global function C3D_GasBeginAcc(): void <cimport,nodecl> end
+global function C3D_GasDeltaZ(value: cfloat): void <cimport,nodecl> end
+global function C3D_GasAccMax(value: cfloat): void <cimport,nodecl> end
+global function C3D_GasAttn(value: cfloat): void <cimport,nodecl> end
+global function C3D_GasLightPlanar(min: cfloat, max: cfloat, attenuation: cfloat): void <cimport,nodecl> end
+global function C3D_GasLightView(min: cfloat, max: cfloat, attenuation: cfloat): void <cimport,nodecl> end
+global function C3D_GasLightDirection(dotProduct: cfloat): void <cimport,nodecl> end
+global function C3D_GasLutInput(input: cint): void <cimport,nodecl> end
+global function C3D_GasLutBind(lut: *C3D_GasLut): void <cimport,nodecl> end
+
+global function C3D_GetTexEnv(id: cint): *C3D_TexEnv <cimport,nodecl> end
+global function C3D_SetTexEnv(id: cint, env: *C3D_TexEnv): void <cimport,nodecl> end
+global function C3D_DirtyTexEnv(env: *C3D_TexEnv): void <cimport,nodecl> end
+global function C3D_TexEnvBufUpdate(mode: cint, mask: cint): void <cimport,nodecl> end
+global function C3D_TexEnvBufColor(color: uint32): void <cimport,nodecl> end
+
+global function C3D_ProcTexInit(procTex: *C3D_ProcTex, offset: cint, length: cint): void <cimport,nodecl> end
+global function C3D_ProcTexNoiseCoefs(procTex: *C3D_ProcTex, mode: cint, amplitude: cfloat, frequency: cfloat, phase: cfloat): void <cimport,nodecl> end
+global function C3D_ProcTexLodBias(procTex: *C3D_ProcTex, bias: cfloat): void <cimport,nodecl> end
+global function C3D_ProcTexBind(texCoordId: cint, procTex: *C3D_ProcTex): void <cimport,nodecl> end
+global function C3D_ProcTexLutBind(id: cint, lut: *C3D_ProcTexLut): void <cimport,nodecl> end
+global function ProcTexLut_FromArray(lut: *C3D_ProcTexLut, data: *cfloat): void <cimport,nodecl> end
+global function C3D_ProcTexColorLutBind(lut: *C3D_ProcTexColorLut): void <cimport,nodecl> end
+global function ProcTexColorLut_Write(outLut: *C3D_ProcTexColorLut, input: *uint32, offset: cint, length: cint): void <cimport,nodecl> end
+global function C3D_ProcTexClamp(procTex: *C3D_ProcTex, u: cint, v: cint): void <cimport,nodecl> end
+global function C3D_ProcTexCombiner(procTex: *C3D_ProcTex, separateAlpha: boolean, rgbFunction: cint, alphaFunction: cint): void <cimport,nodecl> end
+global function C3D_ProcTexNoiseEnable(procTex: *C3D_ProcTex, enable: boolean): void <cimport,nodecl> end
+global function C3D_ProcTexShift(procTex: *C3D_ProcTex, u: cint, v: cint): void <cimport,nodecl> end
+global function C3D_ProcTexFilter(procTex: *C3D_ProcTex, filter: cint): void <cimport,nodecl> end
+
+global function C3D_TexEnvInit(env: *C3D_TexEnv): void <cimport,nodecl> end
+global function C3D_TexEnvSrc(env: *C3D_TexEnv, mode: cint, source1: cint, source2: cint, source3: cint): void <cimport,nodecl> end
+global function C3D_TexEnvOpRgb(env: *C3D_TexEnv, op1: cint, op2: cint, op3: cint): void <cimport,nodecl> end
+global function C3D_TexEnvOpAlpha(env: *C3D_TexEnv, op1: cint, op2: cint, op3: cint): void <cimport,nodecl> end
+global function C3D_TexEnvFunc(env: *C3D_TexEnv, mode: cint, combineFunc: cint): void <cimport,nodecl> end
+global function C3D_TexEnvColor(env: *C3D_TexEnv, color: uint32): void <cimport,nodecl> end
+global function C3D_TexEnvScale(env: *C3D_TexEnv, mode: cint, scale: cint): void <cimport,nodecl> end
+
+global function C3D_LightColor(light: *C3D_Light, r: cfloat, g: cfloat, b: cfloat): void <cimport,nodecl> end
+global function FogLut_CalcZ(depth: cfloat, near: cfloat, far: cfloat): cfloat <cimport,nodecl> end
