@@ -1,6 +1,0 @@
--- Library used only to define the C namespace.
-
--- Namespace used to import C functions.
-global C: type = @record{}
-
-return C
