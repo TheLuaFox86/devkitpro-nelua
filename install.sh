@@ -1,5 +1,5 @@
 #install nelua
-sudo apt-get install build-essential git gcc gdb
+sudo apt-get install build-essential git gcc gdb lua5.3
 cd nelua
 make
 cp nelua nelua-lua ../bin
