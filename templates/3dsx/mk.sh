@@ -1,0 +1,1 @@
+lua BuildScript/mk.lua $@

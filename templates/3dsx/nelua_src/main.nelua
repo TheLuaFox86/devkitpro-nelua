@@ -271,7 +271,7 @@ while aptMainLoop() do
 	-- Bottom screen (320x240)
 	C2D_TargetClear(bottom, C2D_Color32(0x10, 0x14, 0x1c, 0xff))
 	C2D_SceneBegin(bottom)
-	C2D_DrawText(&httpBody, C2D_WithColor, 10.0, 10.0, 0.0, 0.45, 0.45, C2D_Color32(0xff, 0xff, 0xff, 0xff))
+	C2D_DrawText(&bodyText, C2D_WithColor, 10.0, 10.0, 0.0, 0.45, 0.45, C2D_Color32(0xff, 0xff, 0xff, 0xff))
   C3D_FrameEnd(0)
 end
 
