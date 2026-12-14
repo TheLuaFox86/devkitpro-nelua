@@ -1,0 +1,118 @@
+# Install paths
+PREFIX=/usr/local
+DPREFIX=$(DESTDIR)$(PREFIX)
+PREFIX_BIN=$(DPREFIX)/bin
+PREFIX_LIB=$(DPREFIX)/lib
+PREFIX_LIB_NELUA=$(PREFIX_LIB)/nelua
+
+# Utilities
+SED=sed
+GIT=git
+RM_FILE=rm -f
+RM_DIR=rm -rf
+MKDIR=mkdir -p
+INSTALL_EXE=install -m755
+INSTALL_FILE=install -m644
+INSTALL_FILES=cp -Rf
+ifdef WINMODE
+	RM_FILE=del /Q
+	RM_DIR=del /S /Q
+else ifeq ($(OS), Windows_NT)
+	# maybe the shell has unix like tools (e.g. BusyBox)
+	RM_FILE=$(shell which rm) -f
+	RM_DIR=$(shell which rm) -rf
+	MKDIR=$(shell which mkdir) -p
+	INSTALL_EXE=$(shell which install) -m755
+	INSTALL_FILE=$(shell which install) -m644
+	INSTALL_FILES=$(shell which cp) -Rf
+endif
+
+# In git directory?
+IS_GIT=$(shell $(GIT) rev-parse --is-inside-work-tree 2>$(DEVNULL))
+
+# Patch 'version.lua' file using the current Git information.
+install-version-patch:
+ifeq ($(IS_GIT),true)
+	$(eval NELUA_GIT_HASH := $(shell $(GIT) rev-parse HEAD))
+	$(eval NELUA_GIT_DATE := $(shell $(GIT) log -1 --format=%ci))
+	$(eval NELUA_GIT_BUILD := $(shell $(GIT) rev-list HEAD --count))
+	$(SED) -i.bak 's/NELUA_GIT_HASH = nil/NELUA_GIT_HASH = "$(NELUA_GIT_HASH)"/' "$(PREFIX_LIB_NELUA)/lualib/nelua/version.lua"
+	$(SED) -i.bak 's/NELUA_GIT_DATE = nil/NELUA_GIT_DATE = "$(NELUA_GIT_DATE)"/' "$(PREFIX_LIB_NELUA)/lualib/nelua/version.lua"
+	$(SED) -i.bak 's/NELUA_GIT_BUILD = nil/NELUA_GIT_BUILD = $(NELUA_GIT_BUILD)/' "$(PREFIX_LIB_NELUA)/lualib/nelua/version.lua"
+	$(RM_FILE) "$(PREFIX_LIB_NELUA)/lualib/nelua/version.lua.bak"
+endif
+
+# Install Nelua using PREFIX into DESTDIR.
+install: $(NELUALUA)
+	$(MKDIR) "$(PREFIX_BIN)"
+	$(INSTALL_EXE) $(NELUALUA) "$(PREFIX_BIN)/$(NELUALUA)"
+	$(INSTALL_EXE) nelua "$(PREFIX_BIN)/nelua"
+	$(RM_DIR) "$(PREFIX_LIB_NELUA)"
+	$(MKDIR) "$(PREFIX_LIB_NELUA)"
+	$(INSTALL_FILES) lualib "$(PREFIX_LIB_NELUA)/lualib"
+	$(INSTALL_FILES) lib "$(PREFIX_LIB_NELUA)/lib"
+	$(MAKE) --no-print-directory install-version-patch
+
+# Install Nelua using this folder in the system.
+install-as-symlink: $(NELUALUA)
+	$(MAKE) --no-print-directory uninstall
+	$(RM_FILE) "$(PREFIX_BIN)/$(NELUALUA)"
+	ln -fs "$(realpath $(NELUALUA))" "$(PREFIX_BIN)/$(NELUALUA)"
+	$(RM_FILE) "$(PREFIX_BIN)/nelua"
+	ln -fs "$(realpath nelua)" "$(PREFIX_BIN)/nelua"
+
+# Uninstall Nelua
+uninstall:
+	$(RM_FILE) "$(PREFIX_BIN)/$(NELUALUA)"
+	$(RM_FILE) "$(PREFIX_BIN)/nelua"
+	$(RM_DIR) "$(PREFIX_LIB_NELUA)"
+
+###############################################################################
+# Packaging
+
+# Utilities
+TAR_XZ=tar cfJ
+ZIP_DIR=7z a -mm=Deflate -mx=9
+STRIP=strip
+
+# Package name
+ifeq ($(SYS), Windows)
+	ARCHNAME=x86_64
+else
+	ARCHNAME=$(shell uname -m)
+endif
+OSNAME=posix
+ifeq ($(SYS), Linux)
+	OSNAME=linux
+else ifeq ($(SYS), Windows)
+	OSNAME=windows
+else ifeq ($(SYS), Darwin)
+	OSNAME=macos
+endif
+PKGDIR=pkg
+PKGNAME=nelua-$(OSNAME)-$(ARCHNAME)-latest
+
+package: $(NELUALUA)
+	$(RM_DIR) "$(PKGDIR)/$(PKGNAME)"
+	$(MKDIR) "$(PKGDIR)/$(PKGNAME)"
+	$(INSTALL_FILES) lib "$(PKGDIR)/$(PKGNAME)/lib"
+	$(INSTALL_FILES) lualib "$(PKGDIR)/$(PKGNAME)/lualib"
+	$(MAKE) --no-print-directory install-version-patch PREFIX_LIB_NELUA="$(PKGDIR)/$(PKGNAME)"
+	$(INSTALL_FILE) LICENSE "$(PKGDIR)/$(PKGNAME)/LICENSE"
+ifeq ($(SYS), Windows)
+	$(INSTALL_EXE) nelua.bat "$(PKGDIR)/$(PKGNAME)/nelua.bat"
+	$(INSTALL_EXE) nelua-lua.exe "$(PKGDIR)/$(PKGNAME)/nelua-lua.exe"
+	$(STRIP) "$(PKGDIR)/$(PKGNAME)/nelua-lua.exe"
+	$(RM_FILE) "$(PKGDIR)/$(PKGNAME).zip"
+	cd $(PKGDIR); $(ZIP_DIR) "$(PKGNAME).zip" "$(PKGNAME)"
+else
+	$(INSTALL_EXE) nelua "$(PKGDIR)/$(PKGNAME)/nelua"
+	$(INSTALL_EXE) nelua-lua "$(PKGDIR)/$(PKGNAME)/nelua-lua"
+	$(STRIP) "$(PKGDIR)/$(PKGNAME)/nelua-lua"
+	$(RM_FILE) "$(PKGDIR)/$(PKGNAME).tar.xz"
+	cd $(PKGDIR); $(TAR_XZ) "$(PKGNAME).tar.xz" "$(PKGNAME)"
+endif
+
+package-versioned:
+	$(MAKE) --no-print-directory package \
+		PKGNAME=nelua-$(OSNAME)-$(ARCHNAME)-$(shell $(NELUA_RUN) --semver)
