@@ -18,3 +18,6 @@ jobs:
         uses: Andrew-Chen-Wang/github-wiki-action@v2
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_NAME: github-actions[bot]
+          GH_MAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          INPUT_WIKI_DIR: wiki
