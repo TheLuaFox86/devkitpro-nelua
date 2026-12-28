@@ -68,3 +68,4 @@ gfxExit()
 
 See the [project README](../../README.md) for setup and the
 [3DS build guide](../../wiki/Building-3DS-Homebrew.md) for build details.
+:P
