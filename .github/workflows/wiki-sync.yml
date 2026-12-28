@@ -14,6 +14,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Mark workspace as safe for Git
+        run: git config --global --add safe.directory '*'
+
       - name: Sync wiki folder to GitHub Wiki
         uses: Andrew-Chen-Wang/github-wiki-action@v2
         env:
