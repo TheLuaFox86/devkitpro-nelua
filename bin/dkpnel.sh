@@ -1,0 +1,1 @@
+lua $DKP_NELUA/bin/lua/startup.lua "CLI" $@

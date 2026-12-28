@@ -1,1 +1,1 @@
-rm -r lib/ bin/nelua bin/nelua-lua
+sudo rm -r lib/nelua bin/nelua bin/nelua-lua 

@@ -2,8 +2,9 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-INSTALL_ROOT="${DKP_NELUA:-$(cd -- "$SCRIPT_DIR/.." && pwd)}"
-NELUA_SOURCE_DIR="$INSTALL_ROOT/nelua"
+REPO_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
+INSTALL_ROOT="${DKP_NELUA:-$REPO_ROOT}"
+NELUA_SOURCE_DIR="$REPO_ROOT/nelua"
 
 if [[ ! -f "$NELUA_SOURCE_DIR/Makefile" ]]; then
     printf 'Nelua source Makefile not found: %s\n' "$NELUA_SOURCE_DIR/Makefile" >&2

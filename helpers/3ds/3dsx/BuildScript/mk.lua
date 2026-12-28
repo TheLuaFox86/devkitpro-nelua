@@ -1,12 +1,10 @@
-local config = {
-	nelua_in = "./nelua_src",
-	nelua_out = "./source",
-	target='3ds',
-	dkp_nelua=os.getenv('DKP_NELUA')
-}
-local f, r = loadfile('./BuildScript/' .. arg[1] .. '.lua', "t")
+local ok, config = pcall(loadfile("./dkpnel-cfg.lua"))
+if not config.dkp_nelua then
+	config.dkp_nelua = os.getenv('DKP_NELUA')
+end
+local f, r = loadfile(config.dkp_nelua .. "/bin/lua/startup.lua")
 if f then
-	print(pcall(f, config))
+	print(pcall(f, "build/3dsx-build", config))
 else
 	print("ERROR: " .. r)
 end
