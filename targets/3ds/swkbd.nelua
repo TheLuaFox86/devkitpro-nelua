@@ -1,0 +1,31 @@
+##[[ cinclude '<3ds.h>' ]]
+
+global SwkbdType: type <cimport,nodecl,using> = @enum(cint){
+  SWKBD_TYPE_NORMAL = 0,
+  SWKBD_TYPE_QWERTY = 1,
+  SWKBD_TYPE_NUMPAD = 2,
+  SWKBD_TYPE_WESTERN = 3
+}
+
+global SwkbdValidText: type <cimport,nodecl,using> = @enum(cint){
+  SWKBD_ANYTHING = 0,
+  SWKBD_NOTEMPTY = 1,
+  SWKBD_NOTEMPTY_TIMEOUT = 2,
+  SWKBD_NOTBLANK = 3,
+  SWKBD_NOTBLANK_TIMEOUT = 4,
+  SWKBD_FIXEDLEN = 5,
+  SWKBD_FIXEDLEN_TIMEOUT = 6
+}
+
+global SwkbdButton: type <cimport,nodecl,using> = @enum(cint){
+  SWKBD_BUTTON_NONE = -1,
+  SWKBD_BUTTON_LEFT = 0,
+  SWKBD_BUTTON_MIDDLE = 1,
+  SWKBD_BUTTON_RIGHT = 2
+}
+
+global SwkbdState: type <cimport,nodecl,cincomplete> = @record{}
+
+global function swkbdInit(state: *SwkbdState, type_: SwkbdType, numButtons: cint, maxTextLen: cint): void <cimport,nodecl> end
+global function swkbdSetValidation(state: *SwkbdState, features: SwkbdValidText, maxDigits: cint, minDigits: cint): void <cimport,nodecl> end
+global function swkbdInputText(state: *SwkbdState, outbuf: cstring, bufsize: csize): SwkbdButton <cimport,nodecl> end
