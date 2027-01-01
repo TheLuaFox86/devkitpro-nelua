@@ -1,0 +1,19 @@
+require 'stdio'
+require 'gfx'
+require 'hid'
+
+gfxInitDefault()
+consoleInit(GFX_TOP, nilptr)
+
+printf("Hello from Nelua on Nintendo 3DS!\n")
+printf("Press START to exit.\n")
+
+while aptMainLoop() do
+  hidScanInput()
+  if (hidKeysDown() & KEY_START) ~= 0 then
+    break
+  end
+end
+
+gfxExit()
+

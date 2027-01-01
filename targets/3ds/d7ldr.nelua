@@ -1,0 +1,9 @@
+## cinclude '<d7ldr.h>'
+
+global function D7LDR_Init(ldr: **cuint): void <cimport,nodecl> end
+global function D7LDR_Deinit(ldr: *cuint): void <cimport,nodecl> end
+global function D7LDR_SetExitCallback(ldr: *cuint, cb: function(): void): void <cimport,nodecl> end
+global function D7LDR_LoadFile(ldr: *cuint, path: cstring, args: cstring): void <cimport,nodecl> end
+global function D7LDR_GetLoaderName(ldr: *cuint): cstring <cimport,nodecl> end
+global function D7LDR_GetVersion(): cstring <cimport,nodecl> end
+global function D7LDR_GetGitCommit(): cstring <cimport,nodecl> end   

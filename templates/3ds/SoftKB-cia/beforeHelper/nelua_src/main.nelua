@@ -1,0 +1,40 @@
+require 'stdio'
+require 'gfx'
+require 'hid'
+require 'swkbd'
+
+-- If your 3DS bindings expose swkbd directly, keep it in scope;
+-- otherwise bind swkbdInit / swkbdInputText / SwkbdState / SWKBD_TYPE_NORMAL from <3ds.h>.
+
+gfxInitDefault()
+consoleInit(GFX_TOP, nilptr)
+
+printf("Mario: Hello! Whats ur name?\n\n")
+
+local swkbd: SwkbdState
+swkbdInit(&swkbd, SWKBD_TYPE_NORMAL, 2, 32)
+swkbdSetValidation(&swkbd, SWKBD_NOTBLANK, 0, -1)
+
+local buf: [65]cchar
+local button = swkbdInputText(&swkbd, &buf[0], #buf)
+
+local name: cstring = "Player"
+if button ~= SWKBD_BUTTON_NONE and buf[0] ~= 0 then
+  name = &buf[0]
+end
+printf("%s: My Name Is %s\n\n", name, name)
+
+printf("Mario: Oh! Hello %s! dont forget to press START before exiting\n\n\n", name)
+printf("Press START to exit.\n")
+
+while aptMainLoop() do
+  hidScanInput()
+  if (hidKeysDown() & KEY_START) ~= 0 then
+    break
+  end
+  gfxFlushBuffers()
+  gfxSwapBuffers()
+  gspWaitForVBlank()
+end
+
+gfxExit()

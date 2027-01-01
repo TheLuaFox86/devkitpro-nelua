@@ -1,5 +1,6 @@
 local cfg = ...
 local run = require("nel_shell")
+local yaml = require("nel_shell")
 run("mkdir -p ", nil, cfg.nelua_out)
 run("mkdir -p ", nil, cfg.nelua_in)
 --setup makefile

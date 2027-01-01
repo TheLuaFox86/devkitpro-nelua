@@ -1,6 +1,8 @@
 #install nelua
 sudo apt-get install build-essential git gcc gdb lua5.3
 git clone https://github.com/edubart/nelua-lang.git nelua
+sudo luarocks install lua-yaml
+sudo luarocks install luafilesystem
 cd nelua
 make
 cp nelua nelua-lua ../bin

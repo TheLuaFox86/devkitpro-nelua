@@ -5,6 +5,10 @@
 		},
 		{
 			"path": "."
+		},
+		{
+			"name": "3ds-fbmenu",
+			"path": "../3ds-fbmenu"
 		}
 	],
 	"settings": {}
